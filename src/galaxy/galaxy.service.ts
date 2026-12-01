@@ -7,6 +7,7 @@ import {
     GalaxyInputError,
     PLACES_PER_USER,
     checkNotDesignation,
+    checkClearance,
     checkPlacement,
     parseBody,
     parseBodyTree,
@@ -182,9 +183,10 @@ async function createBody(placeId: number, body: unknown) {
         if ((await tx.mapBody.count({ where: { placeId } })) >= BODIES_PER_PLACE) throw new GalaxyInputError(`A system has at most ${BODIES_PER_PLACE} bodies`);
         // The primary is made with its system, so nothing added later may be parentless
         if (parentId === null) throw new GalaxyInputError("Send parentId: a system has one primary, made with it");
-        const parent = await tx.mapBody.findFirst({ where: { id: parentId as number, placeId }, select: { kind: true, type: true } });
+        const parent = await tx.mapBody.findFirst({ where: { id: parentId as number, placeId }, select: { kind: true, type: true, radiusKm: true } });
         if (!parent) throw new GalaxyInputError("parentId is not a body of this system");
         checkPlacement(fields, parent);
+        checkClearance(fields, parent);
         checkNotDesignation(fields.name, await stemOf(tx, placeId), fields.kind);
         const slug = slugFor(fields.name, fields.slug);
         await assertBodySlugFree(tx, slug);
@@ -195,9 +197,11 @@ async function createBody(placeId: number, body: unknown) {
 /** Edits a body. Its slug follows the rule in updatePlace. */
 async function updateBody(id: number, body: unknown) {
     return await prisma.$transaction(async (tx) => {
-        const current = await tx.mapBody.findUniqueOrThrow({ where: { id }, include: { parent: { select: { kind: true, type: true } } } });
+        const current = await tx.mapBody.findUniqueOrThrow({ where: { id }, include: { parent: { select: { kind: true, type: true, radiusKm: true } } } });
         const fields = parseBody(body, true, current.kind, current.type);
         if (fields.orbit !== undefined || fields.ordinal !== undefined) checkPlacement({ ...current, ...fields }, current.parent);
+        // A new orbit, or a new type (which changes a moon's density), must still clear the planet
+        if (fields.orbit !== undefined || fields.type !== undefined) checkClearance({ ...current, ...fields }, current.parent);
         if (fields.name && current.parentId !== null) checkNotDesignation(fields.name, await stemOf(tx, current.placeId), current.kind);
         if (fields.slug === undefined && !current.slug && fields.name) fields.slug = slugFor(fields.name, null);
         if (fields.slug !== undefined) await assertBodySlugFree(tx, fields.slug, id);
