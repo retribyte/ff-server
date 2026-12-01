@@ -74,7 +74,7 @@
     "name": null,
     "x": 10.813,
     "y": -6.879,
-    "z": 0,
+    "z": -1.074,
     "description": "Placeholder: Barbona was added before anyone named its star.",
     "bodies": [
       {
@@ -127,7 +127,7 @@
     "name": "Eflah",
     "x": 12.812,
     "y": -5.142,
-    "z": 0,
+    "z": 0.41,
     "description": "A less-populated system, home of Fleex.",
     "bodies": [
       {
@@ -167,7 +167,7 @@
     "name": "Eyacara",
     "x": 7.541,
     "y": -8.437,
-    "z": 0,
+    "z": -2.066,
     "bodies": [
       {
         "kind": "STAR",
@@ -232,7 +232,7 @@
     "name": "Zarazoga",
     "x": 22,
     "y": -18,
-    "z": 0,
+    "z": 1.026,
     "bodies": [
       {
         "kind": "STAR",
@@ -350,7 +350,7 @@
     "name": "Ptorei Nebula",
     "x": 0.449,
     "y": 13.81,
-    "z": 0,
+    "z": -0.371,
     "category": "nebula"
   },
   {
@@ -359,7 +359,7 @@
     "name": "Bakree Nebula",
     "x": -17.137,
     "y": 13.904,
-    "z": 0,
+    "z": 0.722,
     "category": "nebula",
     "description": "Birthplace of the Novakids."
   },
@@ -369,7 +369,7 @@
     "name": "Bagriburg",
     "x": -39.123,
     "y": -10.623,
-    "z": 0,
+    "z": -0.215,
     "category": "landmark",
     "description": "An invitation-only district where many reclusive species live."
   },
@@ -379,7 +379,7 @@
     "name": "Padox District",
     "x": -37.74,
     "y": 1.541,
-    "z": 0,
+    "z": -0.726,
     "category": "landmark",
     "description": "A densely populated district."
   },
@@ -389,7 +389,7 @@
     "name": "Geche Customs",
     "x": -35.275,
     "y": 7.29,
-    "z": 0,
+    "z": -0.781,
     "category": "station"
   },
   {
@@ -398,7 +398,7 @@
     "name": "Coterr Inner Junction",
     "x": -15.393,
     "y": 0.673,
-    "z": 0,
+    "z": -1.271,
     "category": "landmark"
   },
   {
@@ -407,7 +407,7 @@
     "name": "Vanta Outer Junction",
     "x": -28.617,
     "y": -24.736,
-    "z": 0,
+    "z": -0.589,
     "category": "landmark"
   },
   {
@@ -416,7 +416,7 @@
     "name": "RSJENO base",
     "x": -3.36,
     "y": -7.017,
-    "z": 0,
+    "z": -0.539,
     "category": "station",
     "description": "Base of the GU's research and journalism arm."
   }
