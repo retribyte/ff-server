@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, canOrbit, checkNotDesignation, checkPlacement, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, canOrbit, checkClearance, checkNotDesignation, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -181,4 +181,26 @@ test("a companion star named like a designation is refused too", () => {
     assert.ok(designationLike("Gemella-AB", "Gemella"));
     assert.ok(!designationLike("Gemella Test B", "Gemella Test"));
     assert.throws(() => parseBodyTree([{ kind: "STAR", name: "Gemella", type: "sunlike", children: [{ kind: "STAR", name: "Gemella-B", type: "red_dwarf", orbit: 40 }] }]), /star goes by its designation/);
+});
+
+test("a moon stays outside its planet's Roche limit, a station outside the planet", () => {
+    const earth = { kind: "PLANET" as const, type: "rocky", radiusKm: 6371 };
+    // Rock round rock: 1.26 R. Ice is lighter, so it must keep farther off: 1.26 R (1 / 0.35)^(1/3)
+    assert.equal(Math.round(innerLimitKm({ kind: "MOON", type: "rocky" }, earth)!), 8027);
+    assert.equal(Math.round(innerLimitKm({ kind: "MOON", type: "ice" }, earth)!), 11391);
+    assert.equal(Math.round(innerLimitKm({ kind: "STATION", type: "artificial" }, earth)!), 6562);
+    // No limit round a pair of planets (no radius), a moon, or a star; nor for a ring
+    assert.equal(innerLimitKm({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "planets", radiusKm: null }), null);
+    assert.equal(innerLimitKm({ kind: "STATION", type: "artificial" }, { kind: "MOON", type: "rocky", radiusKm: 1737 }), null);
+    assert.equal(innerLimitKm({ kind: "BELT", type: "ice" }, earth), null);
+
+    assert.throws(() => checkClearance({ kind: "MOON", type: "rocky", orbit: 8000 }, earth), /Roche limit: at least 8,028 km out/);
+    assert.doesNotThrow(() => checkClearance({ kind: "MOON", type: "rocky", orbit: 8028 }, earth));
+    assert.throws(() => checkClearance({ kind: "STATION", type: "artificial", orbit: 6400 }, earth), /inside its planet: at least 6,563 km out/);
+    assert.doesNotThrow(() => checkClearance({ kind: "STATION", type: "artificial", orbit: 7000 }, earth));
+    // The same rule when a system is sent whole
+    const star = (children: unknown[]) => [{ kind: "STAR", type: "sunlike", children: [{ ...planet, children }] }];
+    assert.throws(() => parseBodyTree(star([{ kind: "MOON", type: "ice", radiusKm: 500, orbit: 9000 }])), /Roche limit/);
+    assert.throws(() => parseBodyTree(star([{ kind: "STATION", name: "Dock", orbit: 7000 }])), /inside its planet/);
+    assert.doesNotThrow(() => parseBodyTree(star([{ kind: "MOON", type: "rocky", radiusKm: 500, orbit: 20000 }])));
 });

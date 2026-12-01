@@ -218,7 +218,11 @@ data. Don't add a species table back.
   recreates the row. Request rules live in `galaxy.validation.ts` (pure, tested in
   `test/galaxy.test.ts`); its `STAR_TYPES`/`COMPOSITIONS`/`LANDMARK_CATEGORIES` key lists
   must match ff-site's map data, which owns the labels, colors and derived physics
-  (nothing derived is stored). Routes are under `/api/galaxy/`: reads are public and
+  (nothing derived is stored). The one physics rule enforced here: a moon may not orbit a
+  single planet inside its Roche limit, nor a station inside the planet (`checkClearance`,
+  the same rule as ff-site's `satelliteRange`, with the composition densities copied as
+  `DENSITY`), checked on create, on a whole system's tree, and when an edit changes a
+  satellite's orbit or type; a planet resized later is not checked against its moons. Routes are under `/api/galaxy/`: reads are public and
   `GET /galaxy/places` returns the whole map. Not done yet: wiki text/pictures for a
   place, seeding from the wiki's planet data, the map in `/api/search`.
 - **View counters** (`src/view/`, table `view_counts`): aggregate daily counts of

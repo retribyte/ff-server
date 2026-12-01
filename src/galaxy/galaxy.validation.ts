@@ -308,6 +308,34 @@ export function checkPlacement(body: Orbiter & { orbit: number | null; ordinal?:
 }
 
 /**
+ * Rough density of each composition, relative to rock. A copy of ff-site's `COMPOSITIONS`
+ * densities (src/components/galaxy/data.ts): keep the two in step.
+ */
+export const DENSITY: Record<string, number> = { rocky: 1, ocean: 0.9, desert: 1, ice: 0.35, gas: 0.24, artificial: 0.1 };
+
+/**
+ * How near a planet a moon or station may orbit, km (null: no limit applies). A moon
+ * stays outside the planet's Roche limit for a solid body, 1.26 R (planet density /
+ * moon density)^(1/3); a station is held together by its hull, so it only has to clear
+ * the surface (1.03 R). The same rule as ff-site's `satelliteRange`. Only round a single
+ * planet: a pair of planets has no radius of its own.
+ */
+export function innerLimitKm(body: { kind: MapBodyKind; type: string }, parent: { kind: MapBodyKind; type: string; radiusKm: number | null } | null): number | null {
+    if (parent?.kind !== "PLANET" || !parent.radiusKm) return null;
+    if (body.kind === "MOON") return 1.26 * parent.radiusKm * Math.cbrt((DENSITY[parent.type] ?? 1) / (DENSITY[body.type] ?? 1));
+    if (body.kind === "STATION") return parent.radiusKm * 1.03;
+    return null;
+}
+
+/** Refuses a moon inside its planet's Roche limit, or a station inside the planet (`innerLimitKm`). */
+export function checkClearance(body: { kind: MapBodyKind; type: string; orbit: number | null }, parent: { kind: MapBodyKind; type: string; radiusKm: number | null } | null) {
+    const limit = innerLimitKm(body, parent);
+    if (limit === null || body.orbit === null || body.orbit >= limit - 1e-6) return;
+    const at = Math.ceil(limit).toLocaleString("en-US");
+    throw new GalaxyInputError(body.kind === "MOON" ? `A moon cannot orbit inside its planet's Roche limit: at least ${at} km out` : `A station cannot orbit inside its planet: at least ${at} km out`);
+}
+
+/**
  * The bodies sent with a new system: `[{...primary, children: [{...planet, children}]}]`.
  * The primary (a star, or the barycenter of a pair of stars) is the root, and every body
  * orbits a kind it may orbit (`canOrbit`).
@@ -316,11 +344,12 @@ export function parseBodyTree(value: unknown): BodyTreeInput {
     if (!Array.isArray(value) || value.length !== 1) throw new GalaxyInputError("A system needs its star: send bodies as [star], with what orbits it under children");
     let count = 0;
     let stem: string | null = null;
-    const walk = (raw: unknown, parent: Orbiter | null): BodyTreeInput => {
+    const walk = (raw: unknown, parent: BodyInput | null): BodyTreeInput => {
         if (++count > BODIES_PER_PLACE) throw new GalaxyInputError(`A system has at most ${BODIES_PER_PLACE} bodies`);
         const o = asObject(raw, "each body");
         const body = parseBody(o) as BodyInput;
         checkPlacement(body, parent);
+        checkClearance(body, parent);
         if (!parent) stem = body.name;
         else checkNotDesignation(body.name, stem, body.kind);
         const children = o.children === undefined ? [] : o.children;
