@@ -1,423 +1,2361 @@
 [
-  {
-    "owner": "Trey",
-    "kind": "SYSTEM",
-    "name": "Sol",
-    "slug": "sol",
-    "x": -12.122,
-    "y": 23.79,
-    "z": 0.066,
-    "description": "A popular tourist trap, and where Earth is located.",
-    "bodies": [
-      {
-        "kind": "STAR",
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
         "name": "Sol",
-        "type": "sunlike",
-        "children": [
-          {
-            "kind": "PLANET",
-            "name": "Earth",
-            "slug": "earth",
-            "ordinal": 3,
-            "type": "ocean",
-            "radiusKm": 6371,
-            "orbit": 1,
-            "travelogue": [
-              {
-                "season": "FF2",
-                "no": 10
-              },
-              {
-                "season": "FF2",
-                "no": 13
-              },
-              {
-                "season": "FF2",
-                "no": 14
-              },
-              {
-                "season": "FF2",
-                "no": 15
-              }
-            ],
-            "children": [
-              {
-                "kind": "MOON",
-                "name": "Luna",
-                "type": "rocky",
-                "radiusKm": 1737,
-                "orbit": 384400
-              }
-            ]
-          },
-          {
-            "kind": "PLANET",
-            "name": "Mars",
-            "type": "desert",
-            "radiusKm": 3390,
-            "orbit": 1.52
-          },
-          {
-            "kind": "PLANET",
-            "name": "Jupiter",
-            "type": "gas",
-            "radiusKm": 69911,
-            "orbit": 5.2
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "owner": "Trey",
-    "kind": "SYSTEM",
-    "name": null,
-    "x": 10.813,
-    "y": -6.879,
-    "z": -1.074,
-    "description": "Placeholder: Barbona was added before anyone named its star.",
-    "bodies": [
-      {
-        "kind": "STAR",
-        "name": null,
-        "type": "orange",
-        "children": [
-          {
-            "kind": "PLANET",
-            "name": "Barbona",
-            "slug": "barbona",
-            "type": "ocean",
-            "radiusKm": 7800,
-            "orbit": 0.62,
-            "description": "An ocean planet, and home of the Torrid.",
-            "travelogue": [
-              {
-                "season": "FF4",
-                "no": 3
-              },
-              {
-                "season": "FF4",
-                "no": 4
-              },
-              {
-                "season": "FF4",
-                "no": 5
-              },
-              {
-                "season": "FF4",
-                "no": 6
-              },
-              {
-                "season": "FF4",
-                "no": 7
-              },
-              {
-                "season": "FF4",
-                "no": 23
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "owner": "Trey",
-    "kind": "SYSTEM",
-    "name": "Eflah",
-    "x": 12.812,
-    "y": -5.142,
-    "z": 0.41,
-    "description": "A less-populated system, home of Fleex.",
-    "bodies": [
-      {
-        "kind": "STAR",
-        "name": "Eflah",
-        "type": "red_dwarf",
-        "children": [
-          {
-            "kind": "PLANET",
-            "name": "Fleex",
-            "slug": "fleex",
-            "type": "rocky",
-            "radiusKm": 4100,
-            "orbit": 0.16,
-            "travelogue": [
-              {
-                "season": "FF4",
-                "no": 6
-              }
-            ],
-            "ordinal": 4
-          },
-          {
-            "kind": "PLANET",
-            "name": null,
-            "type": "ice",
-            "radiusKm": 9000,
-            "orbit": 1.4
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "owner": "Zander",
-    "kind": "SYSTEM",
-    "name": "Eyacara",
-    "x": 7.541,
-    "y": -8.437,
-    "z": -2.066,
-    "bodies": [
-      {
-        "kind": "STAR",
-        "name": "Eyacara",
-        "type": "white",
-        "children": [
-          {
-            "kind": "PLANET",
-            "name": null,
-            "type": "gas",
-            "radiusKm": 52000,
-            "orbit": 9,
-            "children": [
-              {
-                "kind": "STATION",
-                "name": "KYL Trade Center",
-                "type": "artificial",
-                "radiusKm": 600,
-                "orbit": 90000,
-                "description": "An artificial moon orbiting the planet Eyacara-6.",
-                "travelogue": [
-                  {
-                    "season": "FF2",
-                    "no": 13
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 14
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 16
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 17
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 21
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 22
-                  },
-                  {
-                    "season": "FF2",
-                    "no": 23
-                  }
+        "slug": "sol",
+        "x": -12.122,
+        "y": 23.79,
+        "z": 0.066,
+        "description": "A popular tourist trap, and where Earth is located.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Sol",
+                "slug": "sol",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Venus",
+                        "slug": "venus",
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6052,
+                        "orbit": 0.723,
+                        "description": "The terraformed second home of humanity, and Earth's sister planet.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Cupid",
+                                "slug": "cupid",
+                                "type": "ice",
+                                "radiusKm": 50,
+                                "orbit": 40000,
+                                "description": "A small artificial moon of frozen carbon dioxide, gathered into orbit when Venus was terraformed."
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Earth",
+                        "slug": "earth",
+                        "ordinal": 3,
+                        "type": "ocean",
+                        "radiusKm": 6371,
+                        "orbit": 1,
+                        "travelogue": [
+                            {
+                                "season": "FF2",
+                                "no": 6
+                            }
+                        ],
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Luna",
+                                "slug": "luna",
+                                "type": "rocky",
+                                "radiusKm": 1737,
+                                "orbit": 384400
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Mars",
+                        "slug": "mars",
+                        "type": "desert",
+                        "radiusKm": 3390,
+                        "orbit": 1.524,
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Phobos",
+                                "slug": "phobos",
+                                "type": "rocky",
+                                "radiusKm": 11,
+                                "orbit": 9376
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Deimos",
+                                "slug": "deimos",
+                                "type": "rocky",
+                                "radiusKm": 6,
+                                "orbit": 23463
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Jupiter",
+                        "slug": "jupiter",
+                        "type": "gas",
+                        "radiusKm": 69911,
+                        "orbit": 5.2
+                    }
                 ]
-              }
-            ],
-            "ordinal": 6
-          }
+            }
         ]
-      }
-    ]
-  },
-  {
-    "owner": "Sean",
-    "kind": "SYSTEM",
-    "name": "Zarazoga",
-    "x": 22,
-    "y": -18,
-    "z": 1.026,
-    "bodies": [
-      {
-        "kind": "STAR",
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Silord",
+        "slug": "silord",
+        "region": "LR",
+        "x": 10.813,
+        "y": -6.879,
+        "z": -1.074,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Silord",
+                "slug": "silord",
+                "type": "orange",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Barbona",
+                        "slug": "barbona",
+                        "ordinal": 4,
+                        "type": "ocean",
+                        "radiusKm": 7800,
+                        "orbit": 0.62,
+                        "description": "An ocean planet with no land at all, and home of the Torrid.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 4
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Eflah",
+        "slug": "eflah",
+        "region": "LR",
+        "x": 12.812,
+        "y": -5.142,
+        "z": 0.41,
+        "description": "A less-populated system, home of Fleex.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Eflah",
+                "slug": "eflah",
+                "type": "red_dwarf",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Fleex",
+                        "slug": "fleex",
+                        "ordinal": 4,
+                        "type": "rocky",
+                        "radiusKm": 3950,
+                        "orbit": 1.674,
+                        "description": "A cold, misty planet over a warm subterranean ocean, known for its black market.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 6
+                            }
+                        ],
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Dyria",
+                                "slug": "dyria",
+                                "type": "rocky",
+                                "radiusKm": 300,
+                                "orbit": 40000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Ziehiri",
+                                "slug": "ziehiri",
+                                "type": "rocky",
+                                "radiusKm": 200,
+                                "orbit": 70000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Anov",
+                                "slug": "anov",
+                                "type": "rocky",
+                                "radiusKm": 150,
+                                "orbit": 110000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Eyacara",
+        "slug": "eyacara",
+        "region": "LR",
+        "x": 7.541,
+        "y": -8.437,
+        "z": -2.066,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Eyacara",
+                "slug": "eyacara",
+                "type": "white",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 6,
+                        "type": "rocky",
+                        "radiusKm": 6371,
+                        "orbit": 2.83,
+                        "description": "An uninhabited jungle planet of heavy rainfall and tall canopies.",
+                        "children": [
+                            {
+                                "kind": "STATION",
+                                "name": "Kokorian-Yunish-Lorvellian Trade Center",
+                                "slug": "kyl_trade_center",
+                                "type": "artificial",
+                                "radiusKm": 340,
+                                "orbit": 332700,
+                                "builtYear": 0,
+                                "iteration": 99,
+                                "description": "The KYL Trade Center, built by the Kokorians, Yunish and Lorvellians nearest the center of their three empires, for diplomacy, development and trade.",
+                                "travelogue": [
+                                    {
+                                        "season": "FF4",
+                                        "no": 2
+                                    },
+                                    {
+                                        "season": "FF4",
+                                        "no": 3
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Sean",
+        "kind": "SYSTEM",
         "name": "Zarazoga",
-        "type": "sunlike",
-        "children": [
-          {
-            "kind": "PLANET",
-            "name": null,
-            "type": "ocean",
-            "radiusKm": 5900,
-            "orbit": 0.95,
-            "description": "A tropical paradise, free from GU or ADE influence.",
-            "travelogue": [
-              {
-                "season": "FF3",
-                "no": 7
-              },
-              {
-                "season": "FF3",
-                "no": 8
-              }
-            ],
-            "ordinal": 9
-          }
+        "slug": "zarazoga",
+        "region": "ADE",
+        "x": 28.363,
+        "y": 19.354,
+        "z": 0.365,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Zarazoga",
+                "slug": "zarazoga",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 9,
+                        "type": "ocean",
+                        "radiusKm": 5900,
+                        "orbit": 0.95,
+                        "description": "A tropical vacation planet in ADE territory, free from GU influence.",
+                        "travelogue": [
+                            {
+                                "season": "FF3",
+                                "no": 8
+                            }
+                        ]
+                    }
+                ]
+            }
         ]
-      }
-    ]
-  },
-  {
-    "owner": "Trey",
-    "kind": "SYSTEM",
-    "name": "Ophiuchus-D",
-    "x": 15.862,
-    "y": -6.578,
-    "z": 0.3,
-    "description": "A black hole in old sector O-19. Target of Operation EVENT HORIZON.",
-    "travelogue": [
-      {
-        "season": "FF4",
-        "no": 1
-      },
-      {
-        "season": "FF4",
-        "no": 18
-      }
-    ],
-    "bodies": [
-      {
-        "kind": "STAR",
+    },
+    {
+        "owner": "Zander",
+        "kind": "SYSTEM",
         "name": "Ophiuchus-D",
-        "type": "black_hole"
-      }
-    ]
-  },
-  {
-    "owner": "Trey",
-    "kind": "SYSTEM",
-    "name": "Sagittarius A",
-    "x": 0,
-    "y": 0,
-    "z": 0,
-    "description": "The 729 Core Worlds share one orbit 406 AU out. One lap is one GUY.",
-    "slug": "sagittarius_a",
-    "bodies": [
-      {
-        "kind": "STAR",
+        "slug": "ophiuchus_d",
+        "x": 15.862,
+        "y": -6.578,
+        "z": 0.3,
+        "description": "A hexed supermassive black hole in Sector B-4, S. Target of Operation Event Horizon.",
+        "travelogue": [
+            {
+                "season": "FF4",
+                "no": 20
+            }
+        ],
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Ophiuchus-D",
+                "slug": "ophiuchus_d",
+                "type": "black_hole"
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
         "name": "Sagittarius A",
-        "type": "black_hole"
-      }
-    ]
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "GU government site",
-    "x": -2.972,
-    "y": 2.224,
-    "z": 0.3,
-    "category": "station",
-    "description": "Old sector N-12."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Independent station",
-    "x": 4.41,
-    "y": -2.603,
-    "z": 0.3,
-    "category": "station",
-    "description": "Old sector N-15."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Omega Centauri",
-    "x": -18.775,
-    "y": 8.775,
-    "z": 4.457,
-    "category": "cluster"
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "M13",
-    "x": 4.618,
-    "y": 22.619,
-    "z": 14.601,
-    "category": "cluster",
-    "description": "Out in the halo, above the disk."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Ptorei Nebula",
-    "x": 0.449,
-    "y": 13.81,
-    "z": -0.371,
-    "category": "nebula"
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Bakree Nebula",
-    "x": -17.137,
-    "y": 13.904,
-    "z": 0.722,
-    "category": "nebula",
-    "description": "Birthplace of the Novakids."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Bagriburg",
-    "x": -39.123,
-    "y": -10.623,
-    "z": -0.215,
-    "category": "landmark",
-    "description": "An invitation-only district where many reclusive species live."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Padox District",
-    "x": -37.74,
-    "y": 1.541,
-    "z": -0.726,
-    "category": "landmark",
-    "description": "A densely populated district."
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Geche Customs",
-    "x": -35.275,
-    "y": 7.29,
-    "z": -0.781,
-    "category": "station"
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Coterr Inner Junction",
-    "x": -15.393,
-    "y": 0.673,
-    "z": -1.271,
-    "category": "landmark"
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "Vanta Outer Junction",
-    "x": -28.617,
-    "y": -24.736,
-    "z": -0.589,
-    "category": "landmark"
-  },
-  {
-    "owner": "Trey",
-    "kind": "LANDMARK",
-    "name": "RSJENO base",
-    "x": -3.36,
-    "y": -7.017,
-    "z": -0.539,
-    "category": "station",
-    "description": "Base of the GU's research and journalism arm."
-  }
+        "slug": "sagittarius_a",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "description": "The 729 Core Worlds share one orbit 406 AU out. One lap is one GUY.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Sagittarius A",
+                "slug": "sagittarius_a",
+                "type": "black_hole",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "type": "artificial",
+                        "radiusKm": 6371,
+                        "orbit": 406,
+                        "description": "One of the 729 Core Worlds.",
+                        "children": [
+                            {
+                                "kind": "STATION",
+                                "name": "RSJENO base",
+                                "slug": "rsjeno_base",
+                                "type": "artificial",
+                                "radiusKm": 5,
+                                "orbit": 50000,
+                                "description": "The intelligence station of the GU's research and journalism arm. The Llamanian Republic seized it in Operation Final Pummel."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Jonas",
+        "kind": "SYSTEM",
+        "name": "Jonas",
+        "slug": "jonas",
+        "region": "LR",
+        "x": 8.652,
+        "y": -10.38,
+        "z": -0.542,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Jonas",
+                "slug": "jonas",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Moonshine",
+                        "slug": "moonshine",
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6500,
+                        "orbit": 1.099,
+                        "description": "A forest and swamp world, home of the Entomae and their war of the minds.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Lusimile",
+                                "slug": "lusimile",
+                                "type": "rocky",
+                                "radiusKm": 900,
+                                "orbit": 300000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Sean",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -17.211,
+        "y": 17.276,
+        "z": 0.916,
+        "description": "Placeholder: Lama'entria's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Lama'entria",
+                        "slug": "lamaentria",
+                        "type": "rocky",
+                        "radiusKm": 5800,
+                        "orbit": 2.028,
+                        "description": "Temperate forest and wetland homeworld of the elves, and seat of the Elf Confederation.",
+                        "travelogue": [
+                            {
+                                "season": "FF1",
+                                "no": 3
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 15
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 16
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 17
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 18
+                            },
+                            {
+                                "season": "FF4",
+                                "no": 22
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Jonas",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "LR",
+        "x": 17.494,
+        "y": -3.854,
+        "z": -0.661,
+        "description": "Placeholder: Chromatin-43's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Chromatin-43",
+                        "slug": "chromatin_43",
+                        "type": "rocky",
+                        "radiusKm": 6500,
+                        "orbit": 1,
+                        "description": "One of the first human colonies outside Sol, birthplace of Victor Chomsky.",
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "rocky",
+                                "orbit": 200000,
+                                "width": 100000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": "Icherinis",
+        "slug": "icherinis",
+        "region": "LR",
+        "x": 8.684,
+        "y": -13.424,
+        "z": 0.532,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Icherinis",
+                "slug": "icherinis",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Moldarr",
+                        "slug": "moldarr",
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 3000,
+                        "orbit": 0.4,
+                        "description": "A small, molten artificial planet of glass rain, home of the Moldak.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 5
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Curtix",
+                        "slug": "curtix",
+                        "ordinal": 9,
+                        "type": "ice",
+                        "radiusKm": 25000,
+                        "orbit": 30,
+                        "description": "The outermost planet of the Icherinis system, frozen over by its distance from the star.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Frigus",
+                                "slug": "frigus",
+                                "type": "ice",
+                                "radiusKm": 500,
+                                "orbit": 200000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Drang",
+        "slug": "drang",
+        "region": "ADE",
+        "x": 12.671,
+        "y": 15.891,
+        "z": 0.015,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Drang",
+                "slug": "drang",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "DisneyPlanet",
+                        "slug": "disneyplanet",
+                        "ordinal": 5,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.5,
+                        "description": "A theme-park planet in ADE territory, home of the haunted Walt Disney Diamond.",
+                        "travelogue": [
+                            {
+                                "season": "FF2",
+                                "no": 7
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Gelfi",
+        "slug": "gelfi",
+        "region": "ADE",
+        "x": 23.936,
+        "y": 25.294,
+        "z": 1.35,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Gelfi",
+                "slug": "gelfi",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 0.8,
+                        "description": "An ADE planet with catacombs hiding a casino and a gladiator arena.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 8
+                            },
+                            {
+                                "season": "FF4",
+                                "no": 9
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Waqa",
+        "slug": "waqa",
+        "region": "GU",
+        "x": -4.439,
+        "y": -13.962,
+        "z": -1.332,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Waqa",
+                "slug": "waqa",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Catachan",
+                        "slug": "catachan",
+                        "ordinal": 3,
+                        "type": "rocky",
+                        "radiusKm": 7100,
+                        "orbit": 1,
+                        "description": "A deadly jungle planet, calm from orbit."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Illiri",
+        "slug": "illiri",
+        "region": "GU",
+        "x": -29.677,
+        "y": 9.022,
+        "z": 0.622,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Illiri",
+                "slug": "illiri",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Aurealis",
+                        "slug": "aurealis",
+                        "ordinal": 7,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.2,
+                        "description": "A dry, hazy world of mountains and grasslands, homeworld of the Angeli."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Vega",
+        "slug": "vega",
+        "region": "LR",
+        "x": 23.967,
+        "y": -13.02,
+        "z": 0.324,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Vega",
+                "slug": "vega",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 5,
+                        "type": "ocean",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "A beach-resort planet with a mayor.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 11
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Nanam",
+        "slug": "nanam",
+        "region": "LR",
+        "x": 7.505,
+        "y": -8.81,
+        "z": 0.154,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Nanam",
+                "slug": "nanam",
+                "type": "orange",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "slug": "nanam_7",
+                        "ordinal": 7,
+                        "type": "ice",
+                        "radiusKm": 5500,
+                        "orbit": 2.5,
+                        "description": "A freezing ice planet where rain clumps into ice. The Event Horizoners were stranded here for about ten days.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 16
+                            },
+                            {
+                                "season": "FF4",
+                                "no": 17
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Crelvos",
+        "slug": "crelvos",
+        "region": "GU",
+        "x": -6.776,
+        "y": -1.022,
+        "z": -0.886,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Crelvos",
+                "slug": "crelvos",
+                "type": "orange",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Haudon",
+                        "slug": "haudon",
+                        "ordinal": 2,
+                        "type": "ice",
+                        "radiusKm": 5820,
+                        "orbit": 2,
+                        "description": "A tundra world frozen when a comet knocked it from its orbit.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 300,
+                                "orbit": 60000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Dhrug",
+        "slug": "dhrug",
+        "region": "GU",
+        "x": -36.774,
+        "y": -2.732,
+        "z": -0.163,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Dhrug",
+                "slug": "dhrug",
+                "type": "red_dwarf",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Grimshia",
+                        "slug": "grimshia",
+                        "ordinal": 7,
+                        "type": "rocky",
+                        "radiusKm": 3940,
+                        "orbit": 0.5,
+                        "description": "An abandoned industrial world, rusting for billions of years.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 200,
+                                "orbit": 30000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 150,
+                                "orbit": 50000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Canre",
+        "slug": "canre",
+        "region": "GU",
+        "x": -4.417,
+        "y": -22.614,
+        "z": -0.755,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Canre",
+                "slug": "canre",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Powado",
+                        "slug": "powado",
+                        "ordinal": 1,
+                        "type": "ocean",
+                        "radiusKm": 5640,
+                        "orbit": 0.9,
+                        "description": "Home of the Powado, five small continents in a risen ocean.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 400,
+                                "orbit": 200000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Ferris",
+        "slug": "ferris",
+        "region": "GU",
+        "x": -28.523,
+        "y": 25.697,
+        "z": -0.365,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Ferris",
+                "slug": "ferris",
+                "type": "orange",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Nonos",
+                        "slug": "nonos",
+                        "ordinal": 4,
+                        "type": "rocky",
+                        "radiusKm": 1820,
+                        "orbit": 1.5,
+                        "description": "Barren on the surface, with biodiverse caves far below."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Monalo",
+        "slug": "monalo",
+        "region": "GU",
+        "x": -7.872,
+        "y": -4.187,
+        "z": 0.851,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Monalo",
+                "slug": "monalo",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 4,
+                        "type": "gas",
+                        "radiusKm": 50000,
+                        "orbit": 5,
+                        "description": "A gas giant in the outer Monalo system.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "Milban",
+                                "slug": "milban",
+                                "type": "rocky",
+                                "radiusKm": 820,
+                                "orbit": 600000,
+                                "description": "A small grassland moon split by a circular river."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Renor",
+        "slug": "renor",
+        "region": "GU",
+        "x": -4.402,
+        "y": -21.435,
+        "z": 0.093,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Renor",
+                "slug": "renor",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Zonxzi",
+                        "slug": "zonxzi",
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 5910,
+                        "orbit": 1,
+                        "description": "Home of the feudal Zonxzish, who refuse to leave it.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 500,
+                                "orbit": 250000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Innus",
+        "slug": "innus",
+        "region": "GU",
+        "x": -28.4,
+        "y": -0.462,
+        "z": 0.665,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Innus",
+                "slug": "innus",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Favolli",
+                        "slug": "favolli",
+                        "ordinal": 3,
+                        "type": "rocky",
+                        "radiusKm": 7280,
+                        "orbit": 1,
+                        "description": "An entirely jungle planet with an oxygen-rich atmosphere.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 400,
+                                "orbit": 200000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 300,
+                                "orbit": 300000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 200,
+                                "orbit": 400000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": "Podoct",
+        "slug": "podoct",
+        "region": "GU",
+        "x": -32.83,
+        "y": 5.505,
+        "z": 0.429,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Podoct",
+                "slug": "podoct",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Cephalux",
+                        "slug": "cephalux",
+                        "ordinal": 12,
+                        "type": "ocean",
+                        "radiusKm": 12000,
+                        "orbit": 8,
+                        "description": "An ocean planet over sea-floor caves."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": "Lomanass",
+        "slug": "lomanass",
+        "region": "GU",
+        "x": -20.777,
+        "y": 8.262,
+        "z": -1.146,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Lomanass",
+                "slug": "lomanass",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Routurnia",
+                        "slug": "routurnia",
+                        "ordinal": 2,
+                        "type": "ocean",
+                        "radiusKm": 8000,
+                        "orbit": 0.8,
+                        "description": "A brackish sea world of island tribes."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": "Moda",
+        "slug": "moda",
+        "region": "GU",
+        "x": -25.439,
+        "y": -8.754,
+        "z": 0.421,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Moda",
+                "slug": "moda",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "The Dividerelands",
+                        "slug": "the_dividerelands",
+                        "ordinal": 68,
+                        "type": "artificial",
+                        "radiusKm": 5000,
+                        "orbit": 40,
+                        "description": "An artificial planet of four walled environments."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -21.147,
+        "y": 14.476,
+        "z": -0.123,
+        "description": "Placeholder: Semarius's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Semarius",
+                        "slug": "semarius",
+                        "type": "rocky",
+                        "radiusKm": 5000,
+                        "orbit": 1,
+                        "description": "A charred, black planet that burst into flames."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -22.964,
+        "y": -13.735,
+        "z": -0.504,
+        "description": "Placeholder: the Planet of Chaos's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Planet of Chaos",
+                        "slug": "planet_of_chaos",
+                        "type": "rocky",
+                        "radiusKm": 5000,
+                        "orbit": 1,
+                        "description": "A mysterious planet whose surroundings warp matter at random.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": "MMnnnnAnn",
+                                "slug": "mmnnnnann",
+                                "type": "rocky",
+                                "radiusKm": 300,
+                                "orbit": 100000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "Imaer",
+        "slug": "imaer",
+        "region": "GU",
+        "x": -34.705,
+        "y": 14.137,
+        "z": -0.639,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Imaer",
+                "slug": "imaer",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Englanethi",
+                        "slug": "englanethi",
+                        "ordinal": 6,
+                        "type": "desert",
+                        "radiusKm": 6500,
+                        "orbit": 1.5,
+                        "description": "A desert planet of comet-filled oasis seas."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "Udea",
+        "slug": "udea",
+        "region": "GU",
+        "x": -30.448,
+        "y": -2.856,
+        "z": 0.219,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Udea",
+                "slug": "udea",
+                "type": "red_dwarf",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Galomir",
+                        "slug": "galomir",
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 0.1,
+                        "description": "A tidally locked planet with a thin habitable ring."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "Veles",
+        "slug": "veles",
+        "region": "GU",
+        "x": -30.057,
+        "y": -6.273,
+        "z": 0.359,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Veles",
+                "slug": "veles",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Black Orlov",
+                        "slug": "black_orlov",
+                        "ordinal": 1,
+                        "type": "rocky",
+                        "radiusKm": 8000,
+                        "orbit": 0.3,
+                        "description": "A massive diamond planet, said to be cursed."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "Strigi",
+        "slug": "strigi",
+        "region": "GU",
+        "x": 4.956,
+        "y": -16.542,
+        "z": -0.172,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Strigi",
+                "slug": "strigi",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "The Scorched Lands",
+                        "slug": "scorched_lands",
+                        "ordinal": 5,
+                        "type": "desert",
+                        "radiusKm": 6000,
+                        "orbit": 2,
+                        "description": "A ruined world used as a pirate stash and a waste dump."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "KD81",
+        "slug": "kd81",
+        "region": "GU",
+        "x": -34.712,
+        "y": -9.311,
+        "z": 0.965,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "KD81",
+                "slug": "kd81",
+                "type": "black_hole",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 4,
+                        "type": "gas",
+                        "radiusKm": 60000,
+                        "orbit": 5,
+                        "description": "A gas giant orbiting a black hole.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 800,
+                                "orbit": 250000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Beksvardan",
+                                "slug": "beksvardan",
+                                "type": "rocky",
+                                "radiusKm": 2000,
+                                "orbit": 500000,
+                                "description": "A tidally heated moon covered in bioluminescent fungal forest."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -2.949,
+        "y": -19.126,
+        "z": -0.777,
+        "description": "Placeholder: Rothvar's two stars are not named.",
+        "bodies": [
+            {
+                "kind": "BARYCENTER",
+                "name": null,
+                "type": "stars",
+                "children": [
+                    {
+                        "kind": "STAR",
+                        "name": null,
+                        "type": "blue_giant",
+                        "orbit": 1,
+                        "children": [
+                            {
+                                "kind": "PLANET",
+                                "name": "Rothvar",
+                                "slug": "rothvar",
+                                "type": "rocky",
+                                "radiusKm": 6371,
+                                "orbit": 80,
+                                "description": "Homeworld of the Erizoalans, glowing purple from space."
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "STAR",
+                        "name": null,
+                        "type": "white",
+                        "orbit": 8
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Jegon",
+        "slug": "jegon",
+        "region": "GU",
+        "x": -32.506,
+        "y": 13.056,
+        "z": 0.489,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Jegon",
+                "slug": "jegon",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 8,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "A food-rich planet run by a corrupt warlord."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Rivalri",
+        "slug": "rivalri",
+        "region": "GU",
+        "x": -8.889,
+        "y": 17.17,
+        "z": 0.551,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Rivalri",
+                "slug": "rivalri",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Home of the otter-like Ottori. The Vortox Pummelers pillaged one of its villages.",
+                        "travelogue": [
+                            {
+                                "season": "FF2",
+                                "no": 21
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 22
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -25.998,
+        "y": 20.39,
+        "z": 0.712,
+        "description": "Placeholder: Party Planet's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Party Planet",
+                        "slug": "party_planet",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "A planet that is one big college frat neighbourhood.",
+                        "travelogue": [
+                            {
+                                "season": "FF2",
+                                "no": 12
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -9.807,
+        "y": 14.468,
+        "z": -0.027,
+        "description": "Placeholder: The Planet of the Archidemons's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Planet of the Archidemons",
+                        "slug": "planet_of_the_archidemons",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "A planet of demons, with a red sky and black spires.",
+                        "travelogue": [
+                            {
+                                "season": "FF2",
+                                "no": 24
+                            },
+                            {
+                                "season": "FF2",
+                                "no": 25
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Zander",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "LR",
+        "x": 16.137,
+        "y": -8.315,
+        "z": 1.029,
+        "description": "Placeholder: Geltris's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Geltris",
+                        "slug": "geltris",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "The cold, mountainous homeworld of the Llamanians.",
+                        "children": [
+                            {
+                                "kind": "MOON",
+                                "name": null,
+                                "type": "rocky",
+                                "radiusKm": 1200,
+                                "orbit": 350000
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Zoruno",
+        "slug": "zoruno",
+        "region": "GU",
+        "x": -35.72,
+        "y": 16.631,
+        "z": -1.487,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Zoruno",
+                "slug": "zoruno",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 1,
+                        "type": "desert",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Desert homeworld of the Blazekids."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -19.019,
+        "y": -10.297,
+        "z": 0.335,
+        "description": "Placeholder: Lanus Epsilon's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Lanus Epsilon",
+                        "slug": "lanus_epsilon",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Forest homeworld of the Ovisarons."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Brody",
+        "kind": "SYSTEM",
+        "name": "Fabriek",
+        "slug": "fabriek",
+        "region": "GU",
+        "x": -23.42,
+        "y": 4.351,
+        "z": 0.783,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Fabriek",
+                "slug": "fabriek",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 7,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "The Florans' jungle homeworld, no longer active."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -17.367,
+        "y": -13.741,
+        "z": -0.255,
+        "description": "Placeholder: Lakos's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Lakos",
+                        "slug": "lakos",
+                        "type": "gas",
+                        "radiusKm": 50000,
+                        "orbit": 5,
+                        "description": "A gas giant whose upper atmosphere is home to the Sylphians."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Ro'achi",
+        "slug": "roachi",
+        "region": "GU",
+        "x": -13.192,
+        "y": 10.316,
+        "z": 1.595,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Ro'achi",
+                "slug": "roachi",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 7,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 2,
+                        "description": "Temperate homeworld of the Anole."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -16.15,
+        "y": -12.95,
+        "z": 0.456,
+        "description": "Placeholder: Vimburgra's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Vimburgra",
+                        "slug": "vimburgra",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "A metallic wasteland, homeworld of the Scoobidingu."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Silas",
+        "kind": "SYSTEM",
+        "name": "Nyle",
+        "slug": "nyle",
+        "region": "GU",
+        "x": -13.302,
+        "y": 9.579,
+        "z": -0.778,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Nyle",
+                "slug": "nyle",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 6,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.5,
+                        "description": "Homeworld of the Suchan: large marshy continents and small oceans."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Owalon",
+        "slug": "owalon",
+        "region": "GU",
+        "x": -16.732,
+        "y": 27.957,
+        "z": 0.23,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Owalon",
+                "slug": "owalon",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 4,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.3,
+                        "description": "Deciduous forest homeworld of the Noctivians."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Cooldude",
+        "kind": "SYSTEM",
+        "name": "Graimara",
+        "slug": "graimara",
+        "region": "GU",
+        "x": -7.757,
+        "y": 5.993,
+        "z": 1.316,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Graimara",
+                "slug": "graimara",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 48,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 3,
+                        "description": "The polluted, abandoned homeworld of the Hernodi."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Wonga",
+        "slug": "wonga",
+        "region": "GU",
+        "x": -22.98,
+        "y": 30.768,
+        "z": 0.42,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Wonga",
+                "slug": "wonga",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 5,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.4,
+                        "description": "Wetland homeworld of the Ulyan."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Zeconis",
+        "slug": "zeconis",
+        "region": "GU",
+        "x": -21.953,
+        "y": 13.558,
+        "z": -0.111,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Zeconis",
+                "slug": "zeconis",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 5,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.4,
+                        "description": "Homeworld of the Nagavari."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -12.855,
+        "y": 19.963,
+        "z": -1.025,
+        "description": "Placeholder: Friga's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Friga",
+                        "slug": "friga",
+                        "type": "ice",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Tundra homeworld of the Verinians."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Klajeb",
+        "slug": "klajeb",
+        "region": "GU",
+        "x": -28.268,
+        "y": -5.421,
+        "z": 0.455,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Klajeb",
+                "slug": "klajeb",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 2,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Jungle homeworld of the Avians."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": null,
+        "region": "GU",
+        "x": -1.769,
+        "y": -13.819,
+        "z": 0.549,
+        "description": "Placeholder: Pegasus's star is not named.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Pegasus",
+                        "slug": "pegasus",
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1,
+                        "description": "Rainforest homeworld of the Binglings, taken over by GU megacorporations for tourism."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "SYSTEM",
+        "name": "Ixhal",
+        "slug": "ixhal",
+        "region": "GU",
+        "x": -1.659,
+        "y": -27.689,
+        "z": 0.143,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": "Ixhal",
+                "slug": "ixhal",
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "ordinal": 4,
+                        "type": "rocky",
+                        "radiusKm": 6000,
+                        "orbit": 1.2,
+                        "description": "Volcanic homeworld of the Argonians."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Zander",
+        "kind": "SYSTEM",
+        "name": null,
+        "x": -2.605,
+        "y": -2.598,
+        "z": 2.364,
+        "description": "Placeholder: an unnamed star near the GU core, at 105.298, 98.234, -136.005, Sector A-1, W.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": null,
+                        "type": "rocky",
+                        "radiusKm": 4000,
+                        "orbit": 1,
+                        "description": "A rocky, barren planet close to the GU core, where Emmett met an informant."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "GU government site",
+        "slug": "gu_government_site",
+        "category": "station",
+        "x": -2.972,
+        "y": 2.224,
+        "z": 0.3,
+        "description": "Sector A-1, N.",
+        "travelogue": [
+            {
+                "season": "FF4",
+                "no": 10
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Independent station",
+        "slug": "independent_station",
+        "category": "station",
+        "x": 4.41,
+        "y": -2.603,
+        "z": 0.3,
+        "description": "A space station in Sector A-1, S.",
+        "travelogue": [
+            {
+                "season": "FF4",
+                "no": 1
+            },
+            {
+                "season": "FF4",
+                "no": 2
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Omega Centauri",
+        "slug": "omega_centauri",
+        "category": "cluster",
+        "x": -18.775,
+        "y": 8.775,
+        "z": 4.457
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "M13",
+        "slug": "m13",
+        "category": "cluster",
+        "x": 4.618,
+        "y": 22.619,
+        "z": 14.601,
+        "description": "Out in the halo, above the disk."
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Ptorei Nebula",
+        "slug": "ptorei_nebula",
+        "category": "nebula",
+        "x": 0.449,
+        "y": 13.81,
+        "z": -0.371
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Bakree Nebula",
+        "slug": "bakree_nebula",
+        "category": "nebula",
+        "x": -17.137,
+        "y": 13.904,
+        "z": 0.722,
+        "description": "Birthplace of the Novakids."
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Bagriburg",
+        "slug": "bagriburg",
+        "category": "landmark",
+        "x": -39.123,
+        "y": -10.623,
+        "z": -0.215,
+        "description": "An invitation-only district where many reclusive species live."
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Padox District",
+        "slug": "padox_district",
+        "category": "landmark",
+        "x": -37.74,
+        "y": 1.541,
+        "z": -0.726,
+        "description": "A densely populated district."
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Geche Customs",
+        "slug": "geche_customs",
+        "category": "station",
+        "x": -35.275,
+        "y": 7.29,
+        "z": -0.781
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Coterr Inner Junction",
+        "slug": "coterr_inner_junction",
+        "category": "landmark",
+        "x": -15.393,
+        "y": 0.673,
+        "z": -1.271
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Vanta Outer Junction",
+        "slug": "vanta_outer_junction",
+        "category": "landmark",
+        "x": -28.617,
+        "y": -24.736,
+        "z": -0.589
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Dildus-A5",
+        "slug": "dildus_a5",
+        "category": "station",
+        "region": "LR",
+        "x": 7.548,
+        "y": -6.627,
+        "z": -0.19,
+        "description": "A space station of strange architecture, destroyed when it exploded during the Horizoners' visit.",
+        "travelogue": [
+            {
+                "season": "FF4",
+                "no": 15
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Dack-12",
+        "slug": "dack_12",
+        "category": "station",
+        "region": "GU",
+        "x": -33.598,
+        "y": -8.27,
+        "z": 1.07,
+        "description": "A space station where the Vortox Pummelers refuelled and blacked out the power.",
+        "travelogue": [
+            {
+                "season": "FF3",
+                "no": 1
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Olag's Junk Pit",
+        "slug": "olags_junk_pit",
+        "category": "landmark",
+        "region": "GU",
+        "x": -31.251,
+        "y": 10.387,
+        "z": -0.812,
+        "description": "Olag's junk pit, repair shop, diner and hotel on an asteroid far from GU jurisdiction. It was destroyed when Olag's rigged asteroid exploded.",
+        "travelogue": [
+            {
+                "season": "FF3",
+                "no": 2
+            },
+            {
+                "season": "FF3",
+                "no": 3
+            },
+            {
+                "season": "FF3",
+                "no": 4
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Llamanian Underground",
+        "slug": "llamanian_underground",
+        "category": "landmark",
+        "region": "GU",
+        "x": -13.743,
+        "y": 14.508,
+        "z": 1.198,
+        "description": "A restaurant where Richard Jamerez was assassinated over dinner.",
+        "travelogue": [
+            {
+                "season": "FF3",
+                "no": 6
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "Toll Station Y-28",
+        "slug": "toll_station_y_28",
+        "category": "station",
+        "region": "GU",
+        "x": -27.145,
+        "y": 21.748,
+        "z": 0.901,
+        "description": "A toll station in deep space.",
+        "travelogue": [
+            {
+                "season": "FF2",
+                "no": 21
+            }
+        ]
+    },
+    {
+        "owner": "Trey",
+        "kind": "LANDMARK",
+        "name": "The Silvangia",
+        "slug": "the_silvangia",
+        "category": "station",
+        "region": "GU",
+        "x": -2.193,
+        "y": -14.803,
+        "z": -0.103,
+        "description": "A huge, immobile, planet-sized ship built by the Hernodi, and their home since Graimara-48 was ruined."
+    },
+    {
+        "owner": "Zander",
+        "kind": "SYSTEM",
+        "name": "Vortox",
+        "slug": "vortox",
+        "region": "LR",
+        "x": 3.205,
+        "y": -11.098,
+        "z": 1.094,
+        "description": "A binary system of a blue giant and a red dwarf near the GU border, birthplace of the Squoatlings.",
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "blue_giant",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "New Squos",
+                        "type": "rocky",
+                        "radiusKm": 5000,
+                        "orbit": 180,
+                        "description": "A cold, forested world far out from Vortox-A, and the refuge of the surviving Squoatlings.",
+                        "travelogue": [
+                            {
+                                "season": "FF4",
+                                "no": 13
+                            }
+                        ],
+                        "ordinal": 4
+                    },
+                    {
+                        "kind": "STAR",
+                        "name": null,
+                        "type": "red_dwarf",
+                        "orbit": 1000,
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": "Ruins of Vortox-56",
+                                "slug": "vortox_56",
+                                "type": "rocky",
+                                "orbit": 0.12,
+                                "width": 0.01,
+                                "description": "The debris of Vortox-56, the Squoatlings' desert homeworld (locally Squos), which orbited Vortox-B until its destruction in the Purgation of Vortox in 3009 GUY."
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "owner": "Eve",
+        "kind": "SYSTEM",
+        "name": "Araia",
+        "slug": "araia",
+        "region": "GU",
+        "x": 1.06,
+        "y": -16.328,
+        "z": 0.48,
+        "bodies": [
+            {
+                "kind": "STAR",
+                "name": null,
+                "type": "sunlike",
+                "children": [
+                    {
+                        "kind": "PLANET",
+                        "name": "Domoleáin",
+                        "slug": "domoleain",
+                        "ordinal": 9,
+                        "type": "ocean",
+                        "radiusKm": 6400,
+                        "orbit": 1.2,
+                        "description": "A tropical ocean planet of island cities, recently annexed by the Galactic Union."
+                    },
+                    {
+                        "kind": "STAR",
+                        "name": null,
+                        "type": "orange",
+                        "orbit": 30
+                    }
+                ]
+            }
+        ]
+    }
 ]

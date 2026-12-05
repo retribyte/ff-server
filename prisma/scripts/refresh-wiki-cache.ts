@@ -9,7 +9,7 @@
  * separate future decision.
  */
 import { prisma } from "../../src/db.js";
-import { fetchFileUrl, fetchPageIntro, fetchWholeBucket, MAP_BUCKETS, WikiBucket } from "../../src/wiki/wiki.client.js";
+import { fetchFileUrl, fetchPageIntro, fetchWholeBucket, MAP_BUCKETS, WikiBucket, WikiFetchError } from "../../src/wiki/wiki.client.js";
 import { sanitizeRow, upsertCacheEntry } from "../../src/wiki/wiki.service.js";
 
 
@@ -38,6 +38,18 @@ const BUCKETS: { bucket: WikiBucket; getDbSlugs: () => Promise<string[]> }[] = [
 ];
 const isMapBucket = (bucket: WikiBucket) => (MAP_BUCKETS as readonly string[]).includes(bucket);
 
+/** `fetch`'s answer, or on a WikiFetchError the cached row's `field` (a warning says which). */
+async function orCached(bucket: WikiBucket, slug: string, field: string, fetch: () => Promise<string | null>): Promise<unknown> {
+    try {
+        return await fetch();
+    } catch (error) {
+        if (!(error instanceof WikiFetchError)) throw error;
+        const cached = await prisma.wikiCache.findUnique({ where: { bucket_slug: { bucket, slug } }, select: { data: true } });
+        console.warn(`  ${bucket}/${slug}: ${field} not refreshed (${error.message}); keeping the cached value`);
+        return (cached?.data as Record<string, unknown> | null)?.[field] ?? null;
+    }
+}
+
 async function refreshBucket({ bucket, getDbSlugs }: (typeof BUCKETS)[number]) {
     console.log(`\n=== ${bucket} ===`);
 
@@ -53,9 +65,14 @@ async function refreshBucket({ bucket, getDbSlugs }: (typeof BUCKETS)[number]) {
         }
         wikiSlugs.add(slug);
         // The map shows each article's opening under the place's own description
-        // and its picture, by the file host's address
-        if (isMapBucket(bucket) && typeof row.page_name === "string") row.intro = await fetchPageIntro(row.page_name);
-        if (isMapBucket(bucket)) row.image_url = typeof row.image === "string" && row.image ? await fetchFileUrl(row.image) : null;
+        // and its picture, by the file host's address. One request that fails keeps
+        // what the cache had for that row, so a slow page never stops the run.
+        if (isMapBucket(bucket)) {
+            const pageName = row.page_name;
+            const image = row.image;
+            row.intro = await orCached(bucket, slug, "intro", () => (typeof pageName === "string" ? fetchPageIntro(pageName) : Promise.resolve(null)));
+            row.image_url = await orCached(bucket, slug, "image_url", () => (typeof image === "string" && image ? fetchFileUrl(image) : Promise.resolve(null)));
+        }
         await upsertCacheEntry(bucket, slug, sanitizeRow(row));
         positives++;
     }

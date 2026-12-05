@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, canOrbit, checkClearance, checkNotDesignation, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -29,7 +29,9 @@ test("positions must be numbers inside the galaxy", () => {
 
 test("an edit checks only what is sent and cannot change the kind", () => {
     assert.deepEqual(parsePlace({ description: "Hi" }, true, "SYSTEM"), { description: "Hi" });
-    assert.deepEqual(parsePlace({ x: 3, y: 4 }, true, "SYSTEM"), { x: 3, y: 4, z: 0 });
+    // A position sent on its own is placed by hand: it is no longer "somewhere in" a region
+    assert.deepEqual(parsePlace({ x: 3, y: 4 }, true, "SYSTEM"), { x: 3, y: 4, z: 0, region: null });
+    assert.deepEqual(parsePlace({ x: 3, y: 4, region: "GU" }, true, "SYSTEM"), { x: 3, y: 4, z: 0, region: "GU" });
     assert.deepEqual(parsePlace({ name: null }, true, "SYSTEM"), { name: null });
     assert.throws(() => parsePlace({ name: null }, true, "LANDMARK"), /needs a name/);
     assert.throws(() => parsePlace({ kind: "LANDMARK" }, true, "SYSTEM"), /cannot change its kind/);
@@ -157,7 +159,7 @@ test("a star may have companion stars, and a pair of stars or planets orbits its
     assert.deepEqual(tree.children.map((c) => c.kind), ["STAR", "STAR", "PLANET", "BARYCENTER"]);
     assert.equal(tree.children[3].ordinal, 4);
     // A hierarchical triple: a pair inside a pair
-    parseBodyTree([{ kind: "BARYCENTER", type: "stars", children: [{ kind: "STAR", type: "sunlike", orbit: 1 }, { kind: "BARYCENTER", type: "stars", orbit: 1.5, children: [{ kind: "STAR", type: "red_dwarf", orbit: 0.01 }] }] }]);
+    parseBodyTree([{ kind: "BARYCENTER", type: "stars", children: [{ kind: "STAR", type: "sunlike", orbit: 1 }, { kind: "BARYCENTER", type: "stars", orbit: 1.5, children: [{ kind: "STAR", type: "red_dwarf", orbit: 0.01 }, { kind: "STAR", type: "red_dwarf", orbit: 0.012 }] }] }]);
 
     assert.ok(canOrbit({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "planets" }));
     assert.ok(!canOrbit({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "stars" }));
@@ -203,4 +205,31 @@ test("a moon stays outside its planet's Roche limit, a station outside the plane
     assert.throws(() => parseBodyTree(star([{ kind: "MOON", type: "ice", radiusKm: 500, orbit: 9000 }])), /Roche limit/);
     assert.throws(() => parseBodyTree(star([{ kind: "STATION", name: "Dock", orbit: 7000 }])), /inside its planet/);
     assert.doesNotThrow(() => parseBodyTree(star([{ kind: "MOON", type: "rocky", radiusKm: 500, orbit: 20000 }])));
+});
+
+test("a whole system takes the system's name as its stem when the primary has none", () => {
+    const tree = (name: string | null) => [{ kind: "STAR", name, type: "orange", children: [{ kind: "PLANET", name: "Testo-3", type: "rocky", radiusKm: 6000, orbit: 1 }] }];
+    assert.throws(() => parseBodyTree(tree(null), "Testo"), /written like a designation/);
+    assert.throws(() => parseBodyTree(tree("Testo"), null), /written like a designation/);
+    assert.doesNotThrow(() => parseBodyTree(tree(null), null));
+});
+
+test("a pair in a new system arrives with its two components", () => {
+    const star = (type: string) => ({ kind: "STAR", name: null, type, orbit: 1 });
+    const pair = (children: unknown[]) => [{ kind: "BARYCENTER", type: "stars", children }];
+    assert.doesNotThrow(() => parseBodyTree(pair([star("orange"), star("red_dwarf")])));
+    assert.throws(() => parseBodyTree(pair([star("orange")])), /needs its two stars/);
+    assert.throws(() => parseBodyTree(pair([])), /needs its two stars/);
+    assert.equal(componentCount("planets", [{ kind: "PLANET", type: "rocky" }, { kind: "MOON", type: "rocky" }]), 1);
+});
+
+test("a belt's width stays under twice its orbit", () => {
+    assert.doesNotThrow(() => checkBeltWidth(0.2, 0.12));
+    assert.throws(() => checkBeltWidth(1, 0.12), /less than twice its orbit/);
+    assert.doesNotThrow(() => checkBeltWidth(null, 0.12));
+});
+
+test("ids are whole numbers an int4 column can hold", () => {
+    assert.ok(isId(1) && isId(ID_MAX));
+    for (const bad of [0, -1, 1.5, ID_MAX + 1, 1e12, "3", null]) assert.equal(isId(bad), false, String(bad));
 });

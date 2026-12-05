@@ -6,7 +6,12 @@ import {
     BODIES_PER_PLACE,
     GalaxyInputError,
     PLACES_PER_USER,
+    RESERVED_PLACE_SLUGS,
+    checkBeltWidth,
     checkNotDesignation,
+    componentCount,
+    designationLike,
+    isId,
     checkClearance,
     checkPlacement,
     parseBody,
@@ -33,6 +38,7 @@ const PLACE_INCLUDE = { creator: CREATOR_SELECT, bodies: { orderBy: BODY_ORDER }
 
 async function assertPlaceSlugFree(tx: Tx, slug: string | null | undefined, exceptId?: number) {
     if (!slug) return;
+    if (RESERVED_PLACE_SLUGS.includes(slug)) throw new GalaxyInputError(`The address /galaxy/${slug} belongs to the site: give the place another slug`);
     const taken = await tx.mapPlace.findUnique({ where: { slug }, select: { id: true, name: true } });
     if (taken && taken.id !== exceptId) throw new GalaxyConflictError(`'${taken.name}' is already on the map as '${slug}'`);
 }
@@ -65,17 +71,29 @@ async function getAllPlaces() {
     return places.map((place) => ({ ...place, travelogue: tags.get(place.id) ?? [] }));
 }
 
+/** Campaign order, as ff-site's `seasonOrder`: FF seasons by number, then other campaigns by title, then none. */
+function compareSeasons(a: string | null | undefined, b: string | null | undefined): number {
+    const rank = (title: string | null | undefined): [number, string] => {
+        if (!title) return [2, ""];
+        const ff = /^FF(\d+)$/.exec(title);
+        return ff ? [0, ff[1].padStart(3, "0")] : [1, title];
+    };
+    const [ra, ka] = rank(a);
+    const [rb, kb] = rank(b);
+    return ra - rb || ka.localeCompare(kb);
+}
+
 /** The tags of these places by place id, each with the episode it names (null if that episode is gone), in episode order. */
 async function traveloguesOf(placeIds: number[]) {
     const tags = await prisma.travelogueTag.findMany({ where: { placeId: { in: placeIds } }, orderBy: { id: "asc" } });
     const episodes = await prisma.episode.findMany({
         where: { slug: { in: [...new Set(tags.map((tag) => tag.episodeSlug))] } },
-        select: { slug: true, title: true, episode_no: true, seasonTitle: true, season: { select: { slug: true } } },
+        select: { slug: true, title: true, episode_no: true, reconstructed: true, seasonTitle: true, season: { select: { slug: true } } },
     });
     const bySlug = new Map(episodes.map(({ season, ...episode }) => [episode.slug, { ...episode, seasonSlug: season.slug }]));
     const rows = tags
         .map((tag) => ({ id: tag.id, placeId: tag.placeId, bodyId: tag.bodyId, creatorId: tag.creatorId, episodeSlug: tag.episodeSlug, episode: bySlug.get(tag.episodeSlug) ?? null }))
-        .sort((a, b) => (a.episode?.seasonTitle ?? "").localeCompare(b.episode?.seasonTitle ?? "") || (a.episode?.episode_no ?? 0) - (b.episode?.episode_no ?? 0));
+        .sort((a, b) => compareSeasons(a.episode?.seasonTitle, b.episode?.seasonTitle) || (a.episode?.episode_no ?? 0) - (b.episode?.episode_no ?? 0));
     const byPlace = new Map<number, Omit<(typeof rows)[number], "placeId">[]>();
     for (const { placeId, ...row } of rows) byPlace.set(placeId, [...(byPlace.get(placeId) ?? []), row]);
     return byPlace;
@@ -101,6 +119,18 @@ async function getPlaceBySlug(slug: string) {
 async function stemOf(tx: Tx, placeId: number) {
     const primary = await tx.mapBody.findFirst({ where: { placeId, parentId: null }, select: { name: true } });
     return primary?.name ?? (await tx.mapPlace.findUnique({ where: { id: placeId }, select: { name: true } }))?.name ?? null;
+}
+
+/**
+ * After a rename that changed what designations start with (`before` -> the stem now),
+ * refuses it if a body's own name would read as one of the new designations.
+ */
+async function checkStemChange(tx: Tx, placeId: number, before: string | null) {
+    const stem = await stemOf(tx, placeId);
+    if (!stem || stem === before) return;
+    const bodies = await tx.mapBody.findMany({ where: { placeId, parentId: { not: null }, name: { not: null } }, select: { name: true } });
+    const clash = bodies.find((b) => designationLike(b.name!, stem));
+    if (clash) throw new GalaxyInputError(`With that name, '${clash.name}' would read like one of the system's designations: rename that body first`);
 }
 
 /** Just enough of a place to check who owns it. */
@@ -130,10 +160,12 @@ async function createPlace(body: unknown, creatorId: number) {
     const fields = parsePlace(body) as PlaceInput;
     const bodies = (body as { bodies?: unknown }).bodies;
     let star: BodyTreeInput | null = null;
-    if (fields.kind === "SYSTEM") star = parseBodyTree(bodies);
+    if (fields.kind === "SYSTEM") star = parseBodyTree(bodies, fields.name ?? null);
     else if (bodies !== undefined && !(Array.isArray(bodies) && bodies.length === 0)) throw new GalaxyInputError("A landmark has no bodies");
 
     const id = await prisma.$transaction(async (tx) => {
+        // Locks the member's row, so two adds at once cannot both pass the count
+        await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${creatorId} FOR NO KEY UPDATE`;
         if ((await tx.mapPlace.count({ where: { creatorId } })) >= PLACES_PER_USER) throw new GalaxyInputError(`One member can add at most ${PLACES_PER_USER} places`);
         const slug = slugFor(fields.name, fields.slug);
         await assertPlaceSlugFree(tx, slug);
@@ -152,6 +184,7 @@ async function updatePlace(id: number, body: unknown) {
     await prisma.$transaction(async (tx) => {
         const place = await tx.mapPlace.findUniqueOrThrow({ where: { id } });
         const fields = parsePlace(body, true, place.kind);
+        const stemBefore = await stemOf(tx, id);
         if (fields.slug === undefined && !place.slug && fields.name) fields.slug = slugFor(fields.name, null);
         if (fields.slug !== undefined) await assertPlaceSlugFree(tx, fields.slug, id);
         await tx.mapPlace.update({ where: { id }, data: fields });
@@ -164,6 +197,7 @@ async function updatePlace(id: number, body: unknown) {
                 await tx.mapBody.update({ where: { id: star.id }, data: { name: fields.name, slug } });
             }
         }
+        if (fields.name !== undefined) await checkStemChange(tx, id, stemBefore);
     });
     return (await getPlaceById(id))!;
 }
@@ -176,7 +210,8 @@ async function deletePlace(id: number): Promise<void> {
 async function createBody(placeId: number, body: unknown) {
     const fields = parseBody(body) as BodyInput;
     const parentId = (body as { parentId?: unknown }).parentId ?? null;
-    if (parentId !== null && !Number.isInteger(parentId)) throw new GalaxyInputError("parentId must be a body's id");
+    if (parentId !== null && !isId(parentId)) throw new GalaxyInputError("parentId must be a body's id");
+    if (fields.kind === "BARYCENTER") throw new GalaxyInputError("A pair is made from one of its stars or planets: POST /galaxy/bodies/:id/pair");
     return await prisma.$transaction(async (tx) => {
         const place = await tx.mapPlace.findUniqueOrThrow({ where: { id: placeId }, select: { kind: true } });
         if (place.kind !== "SYSTEM") throw new GalaxyInputError("Only a system has bodies");
@@ -202,10 +237,14 @@ async function updateBody(id: number, body: unknown) {
         if (fields.orbit !== undefined || fields.ordinal !== undefined) checkPlacement({ ...current, ...fields }, current.parent);
         // A new orbit, or a new type (which changes a moon's density), must still clear the planet
         if (fields.orbit !== undefined || fields.type !== undefined) checkClearance({ ...current, ...fields }, current.parent);
+        if (current.kind === "BELT" && (fields.width !== undefined || fields.orbit !== undefined)) checkBeltWidth(fields.width ?? current.width, fields.orbit ?? current.orbit);
         if (fields.name && current.parentId !== null) checkNotDesignation(fields.name, await stemOf(tx, current.placeId), current.kind);
         if (fields.slug === undefined && !current.slug && fields.name) fields.slug = slugFor(fields.name, null);
         if (fields.slug !== undefined) await assertBodySlugFree(tx, fields.slug, id);
-        return await tx.mapBody.update({ where: { id }, data: fields });
+        const stemBefore = current.parentId === null && fields.name !== undefined ? await stemOf(tx, current.placeId) : null;
+        const updated = await tx.mapBody.update({ where: { id }, data: fields });
+        if (current.parentId === null && fields.name !== undefined) await checkStemChange(tx, current.placeId, stemBefore);
+        return updated;
     });
 }
 
@@ -249,11 +288,28 @@ async function pairBody(id: number, body: unknown) {
     return (await getPlaceById(placeId))!;
 }
 
-/** Deletes a body and everything that orbits it. A system keeps its primary. */
+/**
+ * Deletes a body and everything that orbits it. A system keeps its primary. Deleting
+ * one of a pair dissolves the pair: the other takes the barycenter's place in the tree
+ * (its parent, orbit and planet number), and what orbited the pair, and any tag on it,
+ * moves to the survivor. Nothing moved is re-checked against the survivor's size.
+ */
 async function deleteBody(id: number): Promise<void> {
-    const body = await prisma.mapBody.findUniqueOrThrow({ where: { id }, select: { parentId: true } });
-    if (body.parentId === null) throw new GalaxyInputError("A system keeps its primary: delete the system instead");
-    await prisma.mapBody.delete({ where: { id } });
+    await prisma.$transaction(async (tx) => {
+        const body = await tx.mapBody.findUniqueOrThrow({ where: { id }, select: { parentId: true } });
+        if (body.parentId === null) throw new GalaxyInputError("A system keeps its primary: delete the system instead");
+        await tx.mapBody.delete({ where: { id } });
+        const pair = await tx.mapBody.findUnique({ where: { id: body.parentId }, include: { children: { select: { id: true, kind: true, type: true } } } });
+        if (pair?.kind !== "BARYCENTER" || componentCount(pair.type, pair.children) !== 1) return;
+        const survivor = pair.children.find((c) => componentCount(pair.type, [c]) === 1)!;
+        await tx.mapBody.updateMany({ where: { parentId: pair.id, id: { not: survivor.id } }, data: { parentId: survivor.id } });
+        await tx.travelogueTag.updateMany({ where: { bodyId: pair.id }, data: { bodyId: survivor.id } });
+        await tx.mapBody.update({
+            where: { id: survivor.id },
+            data: { parentId: pair.parentId, orbit: pair.orbit, ...(survivor.kind === "PLANET" && { ordinal: pair.ordinal }) },
+        });
+        await tx.mapBody.delete({ where: { id: pair.id } });
+    });
 }
 
 /** Tags an episode (by slug) on a place, or on one of its bodies. Null if there is no such episode. */
@@ -261,7 +317,7 @@ async function createTravelogueTag(placeId: number, body: unknown, creatorId: nu
     const o = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
     if (typeof o.episode !== "string" || !o.episode) throw new GalaxyInputError("Send episode: the episode's slug");
     const bodyId = o.bodyId ?? null;
-    if (bodyId !== null && !Number.isInteger(bodyId)) throw new GalaxyInputError("bodyId must be a body's id");
+    if (bodyId !== null && !isId(bodyId)) throw new GalaxyInputError("bodyId must be a body's id");
     const episode =
         (await prisma.episode.findUnique({ where: { slug: o.episode }, select: { slug: true } })) ??
         (await prisma.episode.findUnique({ where: { slug: normalizeSlug(o.episode) }, select: { slug: true } }));
@@ -270,8 +326,12 @@ async function createTravelogueTag(placeId: number, body: unknown, creatorId: nu
         throw new GalaxyInputError("bodyId is not a body of this place");
     }
     const where = { placeId, bodyId: bodyId as number | null, episodeSlug: episode.slug };
-    if (await prisma.travelogueTag.findFirst({ where, select: { id: true } })) throw new GalaxyConflictError("That episode is already tagged here");
-    const tag = await prisma.travelogueTag.create({ data: { ...where, creatorId } });
+    const tag = await prisma.$transaction(async (tx) => {
+        // Locks the place's row, so two taps at once cannot both pass the duplicate check
+        await tx.$executeRaw`SELECT 1 FROM map_places WHERE id = ${placeId} FOR NO KEY UPDATE`;
+        if (await tx.travelogueTag.findFirst({ where, select: { id: true } })) throw new GalaxyConflictError("That episode is already tagged here");
+        return await tx.travelogueTag.create({ data: { ...where, creatorId } });
+    });
     return (await travelogueOf(placeId)).find((row) => row.id === tag.id)!;
 }
 

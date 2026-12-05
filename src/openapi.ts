@@ -1747,7 +1747,7 @@ const spec = {
                 tags: ["Galaxy"],
                 summary: "One place by id or slug, with its bodies and travelogue",
                 description:
-                    "As in the list. `travelogue`: `{id, bodyId, creatorId, episodeSlug, episode: {slug, title, episode_no, seasonTitle, seasonSlug}}` " +
+                    "As in the list. `travelogue`: `{id, bodyId, creatorId, episodeSlug, episode: {slug, title, episode_no, reconstructed, seasonTitle, seasonSlug}}` " +
                     "for the place (`bodyId` null) and each of its bodies, in episode order. `episode` is null if that episode no longer exists.",
                 security: [],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
@@ -1781,7 +1781,8 @@ const spec = {
                     "A planet or moon may have no name (`null`): it then goes by its designation, which the site derives (Sol-3, Sol-3a). " +
                     "`ordinal` (planets, 1 to 99) says \"this is planet N of its star\" when the planets inside its orbit are not on the map. " +
                     "`builtYear` (a GUY year) and `iteration` (1 to 99) are a station's, entered by hand; they make its designation (Sol-3.3016-02). " +
-                    "A star or system name has at least two characters, and no other body may be named like a designation of its system (Sol-3, Sol-V): it is left unnamed instead.",
+                    "A star or system name has at least two characters, and no other body may be named like a designation of its system (Sol-3, Sol-V): it is left unnamed instead. " +
+                    "A BARYCENTER cannot be added here: make a pair with POST /galaxy/bodies/{id}/pair.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "name", "parentId"] } } } },
@@ -1801,6 +1802,9 @@ const spec = {
             delete: {
                 tags: ["Galaxy"],
                 summary: "Remove a body and everything orbiting it (its system's creator, or an admin)",
+                description:
+                    "Removing one of a pair dissolves the pair: the other takes the barycenter's place (its parent, orbit and planet number), and what orbited the pair, " +
+                    "and any travelogue tag on it, moves to the survivor.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 responses: { "204": { description: "Deleted" }, "400": { description: "It is the system's primary" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" } },

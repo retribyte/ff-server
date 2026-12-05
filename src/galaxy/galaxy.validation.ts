@@ -30,6 +30,14 @@ export const ITERATION_MAX = 99;
 /** How far from the GUY epoch a station's build year may be, either way (some are millions of years old). */
 export const BUILT_YEAR_MAX = 1_000_000_000;
 
+/** The largest id a row can have (the id columns are int4). */
+export const ID_MAX = 2_147_483_647;
+/** Whether `value` can be a row's id. */
+export const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= ID_MAX;
+
+/** Place slugs the site's own /galaxy/<slug> addresses already use. */
+export const RESERVED_PLACE_SLUGS = ["still"];
+
 /** A barycenter's type: the point two stars orbit, or two planets. */
 export const BARYCENTER_TYPES = ["stars", "planets"];
 
@@ -209,7 +217,9 @@ export function parsePlace(body: unknown, partial = false, kind?: MapPlaceKind):
     }
     if (o.slug !== undefined) out.slug = parseSlug(o.slug);
     if (!partial || o.x !== undefined || o.y !== undefined || o.z !== undefined) Object.assign(out, parsePosition(o));
-    if (!partial || o.region !== undefined) out.region = o.region === null || o.region === undefined ? null : oneOf(o.region, Object.values(MapRegion), "region");
+    // A position sent without a region is placed by hand, so it is no longer "somewhere in" one
+    const moved = partial && out.x !== undefined;
+    if (!partial || o.region !== undefined || moved) out.region = o.region === null || o.region === undefined ? null : oneOf(o.region, Object.values(MapRegion), "region");
     if (!partial || o.category !== undefined) {
         if (kind === "LANDMARK") out.category = o.category === null || o.category === undefined ? "landmark" : oneOf(o.category, LANDMARK_CATEGORIES, "category");
         else if (o.category !== null && o.category !== undefined) throw new GalaxyInputError("Only a landmark has a category");
@@ -270,8 +280,8 @@ export function parseBody(body: unknown, partial = false, kind?: MapBodyKind, cu
             out.width = null;
         } else out.width = parsePositive(o.width, "width", 1e9);
     }
-    // The band's inner edge stays outside what it circles (checked when both are sent; the site keeps to it on edits)
-    if (out.width && out.orbit && out.width >= out.orbit * 2) throw new GalaxyInputError("A belt's width must be less than twice its orbit");
+    // The band's inner edge stays outside what it circles (here when both are sent; an edit checks the merged values)
+    checkBeltWidth(out.width, out.orbit);
     if (!partial || o.ordinal !== undefined) {
         if (o.ordinal === null || o.ordinal === undefined) out.ordinal = null;
         else if (kind !== "PLANET" && !(barycenter && type === "planets")) throw new GalaxyInputError("Only a planet (or a pair of planets) has an ordinal");
@@ -340,7 +350,7 @@ export function checkClearance(body: { kind: MapBodyKind; type: string; orbit: n
  * The primary (a star, or the barycenter of a pair of stars) is the root, and every body
  * orbits a kind it may orbit (`canOrbit`).
  */
-export function parseBodyTree(value: unknown): BodyTreeInput {
+export function parseBodyTree(value: unknown, placeName: string | null = null): BodyTreeInput {
     if (!Array.isArray(value) || value.length !== 1) throw new GalaxyInputError("A system needs its star: send bodies as [star], with what orbits it under children");
     let count = 0;
     let stem: string | null = null;
@@ -350,13 +360,28 @@ export function parseBodyTree(value: unknown): BodyTreeInput {
         const body = parseBody(o) as BodyInput;
         checkPlacement(body, parent);
         checkClearance(body, parent);
-        if (!parent) stem = body.name;
+        // Designations start with the primary's name, else the system's (as stemOf in the service)
+        if (!parent) stem = body.name ?? placeName;
         else checkNotDesignation(body.name, stem, body.kind);
         const children = o.children === undefined ? [] : o.children;
         if (!Array.isArray(children)) throw new GalaxyInputError("children must be a list of bodies");
-        return { ...body, children: children.map((child) => walk(child, body)) };
+        const tree = { ...body, children: children.map((child) => walk(child, body)) };
+        if (body.kind === "BARYCENTER" && componentCount(body.type, tree.children) !== 2) {
+            throw new GalaxyInputError(`A pair of ${body.type} needs its two ${body.type} under children`);
+        }
+        return tree;
     };
     return walk(value[0], null);
+}
+
+/** How many of `children` are components of a barycenter of `type`: stars (or inner pairs of stars), or planets. */
+export function componentCount(type: string, children: Orbiter[]): number {
+    return children.filter((c) => (type === "stars" ? c.kind === "STAR" || (c.kind === "BARYCENTER" && c.type === "stars") : c.kind === "PLANET")).length;
+}
+
+/** A belt's band keeps its inner edge outside what it circles. */
+export function checkBeltWidth(width: number | null | undefined, orbit: number | null | undefined) {
+    if (width && orbit && width >= orbit * 2) throw new GalaxyInputError("A belt's width must be less than twice its orbit");
 }
 
 /** Why `body` may not orbit `parent`. */
