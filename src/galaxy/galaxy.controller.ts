@@ -1,16 +1,17 @@
 import { Router, Request, Response } from "express";
 import { Prisma, UserRole } from "@prisma/client";
 import galaxyService, { GalaxyConflictError } from "./galaxy.service.js";
-import { GalaxyInputError } from "./galaxy.validation.js";
+import { GalaxyInputError, ID_MAX } from "./galaxy.validation.js";
 import { authenticate } from "../auth/security.middleware.js";
 import { logger } from "../utils/logger.js";
 
 // The galaxy map. Reading is public. Any member adds a place and tags episodes; a
 // place and its bodies are edited by the place's creator or an admin.
 
-/** Answers a failed write: 400 for a broken rule, 409 for a taken name, else 500. */
+/** Answers a failed write: 400 for a broken rule, 404 for a row gone meanwhile, 409 for a taken name, else 500. */
 function fail(res: Response, what: string, error: unknown) {
     if (error instanceof GalaxyInputError) return res.status(400).json({ status: "error", message: error.message });
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return res.status(404).json({ status: "error", message: "Not found: it may just have been deleted" });
     const unique = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
     if (error instanceof GalaxyConflictError || unique) {
         return res.status(409).json({ status: "error", message: unique ? "That name is already on the map" : (error as Error).message });
@@ -21,9 +22,9 @@ function fail(res: Response, what: string, error: unknown) {
 
 const mayEdit = (req: Request, creatorId: number) => creatorId === req.user!.id || req.user!.role === UserRole.ADMIN;
 
-/** The :id of a row, or null (answered 404) when it is not a number. */
+/** The :id of a row, or null (answered 404) when it is not a number a row could have. */
 function idParam(req: Request, res: Response, what: string): number | null {
-    if (/^\d+$/.test(req.params.id)) return parseInt(req.params.id, 10);
+    if (/^\d{1,10}$/.test(req.params.id) && parseInt(req.params.id, 10) <= ID_MAX) return parseInt(req.params.id, 10);
     res.status(404).json({ status: "error", message: `${what} '${req.params.id}' not found` });
     return null;
 }
@@ -44,7 +45,9 @@ const initializeGalaxyRoutes = (): Router => {
     router.get("/galaxy/places/:id", async (req: Request, res: Response) => {
         const { id: param } = req.params;
         try {
-            const place = /^\d+$/.test(param) ? await galaxyService.getPlaceById(parseInt(param, 10)) : await galaxyService.getPlaceBySlug(param);
+            const numeric = /^\d+$/.test(param);
+            if (numeric && !(param.length <= 10 && parseInt(param, 10) <= ID_MAX)) return res.status(404).json({ status: "error", message: `Place '${param}' not found` });
+            const place = numeric ? await galaxyService.getPlaceById(parseInt(param, 10)) : await galaxyService.getPlaceBySlug(param);
             if (!place) return res.status(404).json({ status: "error", message: `Place '${param}' not found` });
             res.status(200).json({ status: "success", data: place });
         } catch (error) {

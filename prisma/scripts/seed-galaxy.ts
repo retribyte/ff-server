@@ -1,11 +1,11 @@
 /**
  * Galaxy map sample seed: idempotent.
  *
- * Loads seed-data/galaxy.json (the sample places the map prototype was built with:
- * a few systems, the old wiki map's landmarks) through the same service the API
- * uses, so the file is held to the API's rules. Does nothing if the map already
- * has places. Positions taken from the old wiki map are approximate. The real map
- * will be seeded from the wiki's planet data near launch.
+ * Loads seed-data/galaxy.json (the launch map: the wiki's planets in their systems,
+ * the old wiki map's landmarks, travelogue tags checked against the transcripts)
+ * through the same service the API uses, so the file is held to the API's rules.
+ * Does nothing if the map already has places. Positions taken from the old wiki map
+ * are approximate; a place with a region was dropped somewhere in it.
  * Run with: npm run seed:galaxy (after the archive seed: tags name episodes)
  */
 import { readFileSync } from "node:fs";

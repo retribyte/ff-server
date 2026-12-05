@@ -195,7 +195,7 @@ data. Don't add a species table back.
   If you add a model whose writes change archive text or who speaks it, add it to
   `ARCHIVE_MODELS`. Use the `prisma` from `src/db.ts`; a client of your own would
   bypass the hook.
-- **Galaxy map** (`src/galaxy/`, tables `map_places`, `map_bodies`, `map_travelogue`; Each place and body carries `wiki`: the wiki-cache row of the same slug from the map's buckets (`MAP_BUCKETS` in `wiki.client.ts`: planets, stars, satellites, celestial_bodies, locations), with the article's opening as `intro` and its picture's address as `image_url`; cache-only, filled by `npm run refresh:wiki-cache`. A planet or moon may have no name: the site then shows its GU designation (Sol-3, Sol-3a), which is derived there, never stored (the rules: `wiki/reports/astronomical-designations.md` in the workspace). A station's `builtYear` (GUY) and `iteration` are entered by the member and make its designation (Sol-3.3016-02). A star or system name has at least two characters, and no body but the primary may be named like a designation of its system (`checkNotDesignation`). A `BELT` body circles a star (an asteroid belt), a planet or a moon (a ring): it has `orbit` (the middle of the band) and `width` in the same unit (AU round a star, km otherwise) and no `radiusKm`; it too may go unnamed (Sol-V, Sol-6-I on the site). `MapBody.ordinal` (planets only) records "this is planet N of its star" for a planet whose inner neighbours are not on the map yet; the site numbers planets outward by orbit, never below a stored ordinal.
+- **Galaxy map** (`src/galaxy/`, tables `map_places`, `map_bodies`, `map_travelogue`,
   the successor to space-builder, read by ff-site's `/galaxy`): a **place** is a SYSTEM
   or a LANDMARK at `x`/`y`/`z` in klyr, in the Galactic Sector Grid frame (Sagittarius A
   at the origin). `region` (GU/ADE/LR/RIM) non-null means it was put "somewhere in" that
@@ -226,8 +226,7 @@ data. Don't add a species table back.
   the same rule as ff-site's `satelliteRange`, with the composition densities copied as
   `DENSITY`), checked on create, on a whole system's tree, and when an edit changes a
   satellite's orbit or type; a planet resized later is not checked against its moons. Routes are under `/api/galaxy/`: reads are public and
-  `GET /galaxy/places` returns the whole map. Not done yet: wiki text/pictures for a
-  place, seeding from the wiki's planet data, the map in `/api/search`.
+  `GET /galaxy/places` returns the whole map. Each place and body carries `wiki`: the wiki-cache row of the same slug from the map's buckets (`MAP_BUCKETS` in `wiki.client.ts`: planets, stars, satellites, celestial_bodies, locations), with the article's opening as `intro` and its picture's address as `image_url`; cache-only, filled by `npm run refresh:wiki-cache`. A planet or moon may have no name: the site then shows its GU designation (Sol-3, Sol-3a), which is derived there, never stored (the rules: `wiki/reports/astronomical-designations.md` in the workspace). A station's `builtYear` (GUY) and `iteration` are entered by the member and make its designation (Sol-3.3016-02). A star or system name has at least two characters, and no body but the primary may be named like a designation of its system (`checkNotDesignation`). A `BELT` body circles a star (an asteroid belt), a planet or a moon (a ring): it has `orbit` (the middle of the band) and `width` in the same unit (AU round a star, km otherwise) and no `radiusKm`; it too may go unnamed (Sol-V, Sol-6-I on the site). `MapBody.ordinal` (planets only) records "this is planet N of its star" for a planet whose inner neighbours are not on the map yet; the site numbers planets outward by orbit, never below a stored ordinal. Deleting one of a pair dissolves the pair: the other takes the barycenter's place (parent, orbit, planet number) and what orbited the pair, and its tags, move to it; a BARYCENTER is never added on its own (only by `/pair`, or with its two components in a new system's tree). Designations start with the primary's name, else the system's (`stemOf`), and a rename that would make an existing body's name read as a designation is refused. Place slugs in `RESERVED_PLACE_SLUGS` (`still`: the site's `/galaxy/still`) are refused. The launch map is `prisma/scripts/seed-data/galaxy.json` (the wiki's planets in their systems, the old wiki map's landmarks, tags checked against the transcripts). Not done yet: the map in `/api/search`.
 - **View counters** (`src/view/`, table `view_counts`): aggregate daily counts of
   episode and story page views, split into `member` (signed-in) and `anonymous`
   columns. Nothing per user is stored (the user's call, 2026-11-07: counts only, no
@@ -384,8 +383,8 @@ data. Don't add a species table back.
   `SEED_SCRIPTS` (`seed-legacy.ts`, persona/character-data scripts,
   `seed-npc-personas.ts`, `seed-vm-appended.ts`, `seed-overlay.ts`, `seed-8ball.ts`, `seed-galaxy.ts`, `backfill-story-hashes.ts`, `create-search-indexes.ts`, `create-triggers.ts`) as child processes. The first script that fails
   or is missing stops the seed with a non-zero exit (the DB is then
-  incomplete: fix and re-seed). `seed-galaxy.ts` loads the map's sample
-  places (`seed-data/galaxy.json`) through `galaxyService`, only into an empty map.
+  incomplete: fix and re-seed). `seed-galaxy.ts` loads the launch map
+  (`seed-data/galaxy.json`) through `galaxyService`, only into an empty map.
   `seed:legacy` replays the real archive: episodes from ff-site's
   `archive-to-markdown/api/<season>/*.json` (`FF_SITE_DIR`), plus Vortox
   Machina and legacy colors/avatars from `ff-site-old` (`FF_SITE_OLD_DIR`) —
