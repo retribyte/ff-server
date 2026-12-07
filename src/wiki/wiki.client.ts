@@ -221,6 +221,44 @@ export async function fetchFileUrl(file: string): Promise<string | null> {
     }
 }
 
+/**
+ * How many wiki articles link to a page (main namespace, redirects left out): how much
+ * the rest of the lore leans on it. The galaxy map ranks places and bodies by it.
+ * Follows `continue` past the 500-a-request limit. Throws WikiFetchError like the bucket reads.
+ */
+export async function fetchLinksHere(title: string): Promise<number> {
+    let count = 0;
+    let more: Record<string, string> = {};
+    try {
+        for (let page = 0; page < 20; page++) {
+            const url = new URL(WIKI_API_URL);
+            url.search = new URLSearchParams({
+                action: "query",
+                prop: "linkshere",
+                lhnamespace: "0",
+                lhshow: "!redirect",
+                lhprop: "pageid",
+                lhlimit: "max",
+                formatversion: "2",
+                format: "json",
+                titles: title,
+                ...more,
+            }).toString();
+            const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+            if (!response.ok) throw new WikiFetchError(`Wiki links request failed: HTTP ${response.status}`);
+            const data: any = await response.json();
+            const links = data?.query?.pages?.[0]?.linkshere;
+            if (Array.isArray(links)) count += links.length;
+            if (!data?.continue) break;
+            more = data.continue;
+        }
+    } catch (err: any) {
+        if (err instanceof WikiFetchError) throw err;
+        throw new WikiFetchError(`Wiki links request failed: ${err.message}`);
+    }
+    return count;
+}
+
 /** An extract up to its first heading, with a cut-off ending trimmed back to a whole sentence. */
 export function introOf(extract: string): string | null {
     const heading = extract.search(/\n+==/);
