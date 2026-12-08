@@ -1735,7 +1735,7 @@ const spec = {
                     "PLANET children are the pair); a moon orbits a planet or a pair of planets; a station or belt orbits any of them. Only the primary has no `orbit`. Its `name` may be null " +
                     "(a planet added before its star is named). A LANDMARK needs a name and takes a `category` (landmark, station, cluster, nebula; a black hole " +
                     "is a system whose star is a black_hole). Star `type`: red_dwarf, orange, sunlike, white, blue_giant, red_giant, neutron, black_hole. Other bodies' `type`: rocky, " +
-                    "ocean, desert, ice, gas, artificial. The slug comes from the name unless sent, and is the wiki's slug for the same thing. " +
+                    "ocean, gaia, forest, desert, ice, hell, gas, artificial. The slug comes from the name unless sent, and is the wiki's slug for the same thing. " +
                     "The member owns the place. A member can add 500.",
                 security: [{ bearerAuth: [] }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "x", "y"] } } } },

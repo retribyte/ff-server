@@ -11,7 +11,7 @@ import { isValidSlug, slugify } from "../utils/slug.js";
 export class GalaxyInputError extends Error {}
 
 export const STAR_TYPES = ["red_dwarf", "orange", "sunlike", "white", "blue_giant", "red_giant", "neutron", "black_hole"];
-export const COMPOSITIONS = ["rocky", "ocean", "desert", "ice", "gas", "artificial"];
+export const COMPOSITIONS = ["rocky", "ocean", "gaia", "forest", "desert", "ice", "hell", "gas", "artificial"];
 // A black hole is not a landmark: it is a system whose star is of type black_hole
 export const LANDMARK_CATEGORIES = ["landmark", "station", "cluster", "nebula"];
 
@@ -321,7 +321,7 @@ export function checkPlacement(body: Orbiter & { orbit: number | null; ordinal?:
  * Rough density of each composition, relative to rock. A copy of ff-site's `COMPOSITIONS`
  * densities (src/components/galaxy/data.ts): keep the two in step.
  */
-export const DENSITY: Record<string, number> = { rocky: 1, ocean: 0.9, desert: 1, ice: 0.35, gas: 0.24, artificial: 0.1 };
+export const DENSITY: Record<string, number> = { rocky: 1, ocean: 0.9, gaia: 1, forest: 1, desert: 1, ice: 0.35, hell: 1.1, gas: 0.24, artificial: 1 };
 
 /**
  * How near a planet a moon or station may orbit, km (null: no limit applies). A moon

@@ -70,6 +70,7 @@ test("bodies are held to their kind's rules", () => {
     assert.equal(parseBody({ ordinal: null }, true, "PLANET").ordinal, null);
     for (const bad of [0, 1.5, 100, "3"]) assert.throws(() => parseBody({ ...planet, ordinal: bad }), /ordinal must be/, String(bad));
     assert.throws(() => parseBody({ kind: "MOON", name: "Luna", type: "rocky", radiusKm: 1737, orbit: 384400, ordinal: 1 }), /Only a planet \(or a pair of planets\)/);
+    for (const type of ["gaia", "forest", "hell"]) assert.equal(parseBody({ ...planet, type }).type, type);
     assert.throws(() => parseBody({ ...planet, type: "sunlike" }), /type must be one of/);
     assert.throws(() => parseBody({ kind: "STAR", type: "ocean" }), /type must be one of/);
     // A star's orbit is checked against its place in the tree (checkPlacement): a companion has one, the primary none
