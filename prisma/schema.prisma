@@ -540,6 +540,8 @@ model MapBody {
   // Stars: a key of STAR_TYPES. Barycenters: "stars" or "planets". Everything else: a key of COMPOSITIONS.
   type        String
   radiusKm    Float? // null for stars: they take their size from the type
+  // Stars only: mass in Suns, set by a member who knows it. Null = the type's usual mass.
+  massSun     Float?
   // AU round a star or the barycenter of two stars; km round a planet, a moon or the
   // barycenter of two planets. Belts: the middle of the band. Null for the system's primary.
   orbit       Float?

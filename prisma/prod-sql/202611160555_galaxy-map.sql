@@ -36,6 +36,7 @@ CREATE TABLE "map_bodies" (
     "slug" TEXT,
     "type" TEXT NOT NULL,
     "radiusKm" DOUBLE PRECISION,
+    "massSun" DOUBLE PRECISION,
     "orbit" DOUBLE PRECISION,
     "width" DOUBLE PRECISION,
     "ordinal" INTEGER,

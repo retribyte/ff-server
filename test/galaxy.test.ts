@@ -52,8 +52,13 @@ test("slugs are checked, and come from the name when not sent", () => {
 });
 
 test("bodies are held to their kind's rules", () => {
-    assert.deepEqual(parseBody(planet), { ...planet, width: null, ordinal: null, builtYear: null, iteration: null, color: null, description: null });
-    assert.deepEqual(parseBody({ kind: "STAR", type: "sunlike" }), { kind: "STAR", name: null, type: "sunlike", radiusKm: null, orbit: null, width: null, ordinal: null, builtYear: null, iteration: null, color: null, description: null });
+    assert.deepEqual(parseBody(planet), { ...planet, massSun: null, width: null, ordinal: null, builtYear: null, iteration: null, color: null, description: null });
+    assert.deepEqual(parseBody({ kind: "STAR", type: "sunlike" }), { kind: "STAR", name: null, type: "sunlike", radiusKm: null, massSun: null, orbit: null, width: null, ordinal: null, builtYear: null, iteration: null, color: null, description: null });
+    // A star may weigh other than its type's usual (a tiny black hole); nothing else carries a massSun
+    assert.equal(parseBody({ kind: "STAR", type: "black_hole", massSun: 1e-6 }).massSun, 1e-6);
+    assert.deepEqual(parseBody({ massSun: null }, true, "STAR"), { massSun: null });
+    assert.throws(() => parseBody({ ...planet, massSun: 1 }), /Only a star has a massSun/);
+    assert.throws(() => parseBody({ kind: "STAR", type: "sunlike", massSun: 0 }), /massSun must be above 0/);
     assert.equal(parseBody({ kind: "STATION", name: "Dock", orbit: 9000 }).type, "artificial");
     // A planet or moon may go by its designation alone; a station may not
     assert.equal(parseBody({ ...planet, name: "" }).name, null);

@@ -25,6 +25,8 @@ export const BODIES_PER_PLACE = 1000;
 export const PLACES_PER_USER = 500;
 /** The highest "this is planet N" a planet may claim. */
 export const ORDINAL_MAX = 99;
+/** The heaviest star, in Suns: a black hole far past any galaxy's core. */
+export const MASS_SUN_MAX = 1e11;
 /** The highest iteration a station may claim (its designation writes it with two digits: 3016-02). */
 export const ITERATION_MAX = 99;
 /** How far from the GUY epoch a station's build year may be, either way (some are millions of years old). */
@@ -79,6 +81,8 @@ export interface BodyInput {
     slug: string | null;
     type: string;
     radiusKm: number | null;
+    /** Stars: mass in Suns; null = the type's usual mass. */
+    massSun: number | null;
     orbit: number | null;
     /** Belts: how wide the band is, in the unit of its orbit. */
     width: number | null;
@@ -268,6 +272,12 @@ export function parseBody(body: unknown, partial = false, kind?: MapBodyKind, cu
             if (kind === "PLANET" || kind === "MOON") throw new GalaxyInputError(`A ${kind.toLowerCase()} needs a radiusKm`);
             out.radiusKm = null;
         } else out.radiusKm = parsePositive(o.radiusKm, "radiusKm", 1e10);
+    }
+    if (!partial || o.massSun !== undefined) {
+        if (o.massSun === null || o.massSun === undefined) out.massSun = null;
+        else if (!star) throw new GalaxyInputError("Only a star has a massSun");
+        // Black holes may weigh anything, down to a tiny one
+        else out.massSun = parsePositive(o.massSun, "massSun", MASS_SUN_MAX);
     }
     if (!partial || o.orbit !== undefined) {
         // A star or a pair of stars has no orbit when it is the system's primary, which only its place in the tree says (checked there)
