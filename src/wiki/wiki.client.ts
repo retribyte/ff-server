@@ -163,11 +163,7 @@ export async function fetchWholeBucket(bucket: WikiBucket): Promise<WikiRow[]> {
 
 const INTRO_MAX = 1200;
 
-/**
- * The opening of a wiki article as plain text (what stands before its first heading),
- * or null when the page has none. One request per page: the wiki's `exintro` comes back
- * empty on pages that open with an infobox. Throws WikiFetchError like the bucket reads.
- */
+/** One request per page, not `exintro`: that comes back empty on pages that open with an infobox. */
 export async function fetchPageIntro(title: string): Promise<string | null> {
     const url = new URL(WIKI_API_URL);
     url.search = new URLSearchParams({
@@ -192,11 +188,7 @@ export async function fetchPageIntro(title: string): Promise<string | null> {
     return typeof extract === "string" ? introOf(extract) : null;
 }
 
-/**
- * The address of a wiki file's picture at card width, or null when there is no such
- * file. The wiki's own Special:FilePath turns browsers away, so the map needs the
- * file host's address. Throws WikiFetchError like the bucket reads.
- */
+/** Card width. Not Special:FilePath, which turns browsers away. */
 export async function fetchFileUrl(file: string): Promise<string | null> {
     const url = new URL(WIKI_API_URL);
     url.search = new URLSearchParams({
@@ -221,11 +213,7 @@ export async function fetchFileUrl(file: string): Promise<string | null> {
     }
 }
 
-/**
- * How many wiki articles link to a page (main namespace, redirects left out): how much
- * the rest of the lore leans on it. The galaxy map ranks places and bodies by it.
- * Follows `continue` past the 500-a-request limit. Throws WikiFetchError like the bucket reads.
- */
+/** Main namespace, excluding redirects. */
 export async function fetchLinksHere(title: string): Promise<number> {
     let count = 0;
     let more: Record<string, string> = {};

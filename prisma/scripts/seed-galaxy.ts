@@ -1,12 +1,6 @@
 /**
- * Galaxy map sample seed: idempotent.
- *
- * Loads seed-data/galaxy.json (the launch map: the wiki's planets in their systems,
- * the old wiki map's landmarks, travelogue tags checked against the transcripts)
- * through the same service the API uses, so the file is held to the API's rules.
- * Does nothing if the map already has places. Positions taken from the old wiki map
- * are approximate; a place with a region was dropped somewhere in it.
- * Run with: npm run seed:galaxy (after the archive seed: tags name episodes)
+ * npm run seed:galaxy, after the archive seed (tags name episodes). No-op if the map has places.
+ * Goes through the API's service so seed-data/galaxy.json is held to the API's rules.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -45,7 +39,7 @@ async function main() {
         if (!user) throw new Error(`No user '${owner}' and no admin to own '${fields.name}'`);
         const place = await galaxyService.createPlace(fields, user.id);
 
-        // createPlace makes the bodies depth-first in file order, so their ids follow it (a body may be unnamed, so not by name)
+        // Ids follow file order (createPlace is depth-first); names can't be used since bodies may be unnamed
         const byFileOrder = [...place.bodies].sort((a, b) => a.id - b.id);
         let next = 0;
         const tag = async (tags: Tag[] | undefined, bodyId?: number) => {

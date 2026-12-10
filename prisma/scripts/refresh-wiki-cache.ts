@@ -29,8 +29,7 @@ const BUCKETS: { bucket: WikiBucket; getDbSlugs: () => Promise<string[]> }[] = [
         bucket: "items",
         getDbSlugs: async () => (await prisma.item.findMany({ select: { slug: true } })).map((r) => r.slug),
     },
-    // The galaxy map's buckets, like species, are read from the cache only: the slugs
-    // already cached are the ones to check for pages deleted from the wiki
+    // Cache-only buckets: check the already-cached slugs for deleted pages
     ...MAP_BUCKETS.map((bucket) => ({
         bucket,
         getDbSlugs: async () => (await prisma.wikiCache.findMany({ where: { bucket }, select: { slug: true } })).map((r) => r.slug),
@@ -38,7 +37,7 @@ const BUCKETS: { bucket: WikiBucket; getDbSlugs: () => Promise<string[]> }[] = [
 ];
 const isMapBucket = (bucket: WikiBucket) => (MAP_BUCKETS as readonly string[]).includes(bucket);
 
-/** `fetch`'s answer, or on a WikiFetchError the cached row's `field` (a warning says which). */
+/** On WikiFetchError, falls back to the cached `field` with a warning. */
 async function orCached(bucket: WikiBucket, slug: string, field: string, fetch: () => Promise<unknown>): Promise<unknown> {
     try {
         return await fetch();
@@ -64,15 +63,12 @@ async function refreshBucket({ bucket, getDbSlugs }: (typeof BUCKETS)[number]) {
             continue;
         }
         wikiSlugs.add(slug);
-        // The map shows each article's opening under the place's own description
-        // and its picture, by the file host's address, and ranks by the links to it. One request that fails keeps
-        // what the cache had for that row, so a slow page never stops the run.
+        // A failed request keeps the cached value, so a slow page never stops the run
         if (isMapBucket(bucket)) {
             const pageName = row.page_name;
             const image = row.image;
             row.intro = await orCached(bucket, slug, "intro", () => (typeof pageName === "string" ? fetchPageIntro(pageName) : Promise.resolve(null)));
             row.image_url = await orCached(bucket, slug, "image_url", () => (typeof image === "string" && image ? fetchFileUrl(image) : Promise.resolve(null)));
-            // How many articles link here, which the map ranks its search and region lists by
             row.links_here = await orCached(bucket, slug, "links_here", () => (typeof pageName === "string" ? fetchLinksHere(pageName) : Promise.resolve(null)));
         }
         await upsertCacheEntry(bucket, slug, sanitizeRow(row));
