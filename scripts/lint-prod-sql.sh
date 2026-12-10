@@ -6,7 +6,7 @@
 #
 # ERRORS need a person to look: statements that lose data, and ADD COLUMN ... NOT
 # NULL without a DEFAULT, which fails on any table with rows and then blocks every
-# deploy until it's recovered (docs/deploy-nfsn.md, "When a migration fails"). A
+# deploy until it's recovered (docs/deploying.md, "When a migration fails"). A
 # file passes once it has a comment saying why it's fine:
 #
 #   -- reviewed: the column was only ever written by the retired importer

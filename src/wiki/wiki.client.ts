@@ -1,6 +1,6 @@
 // Thin client for the wiki's Bucket extension (action=bucket on
-// wiki.vortox.space). See docs/notes/PLAN-wiki-cache.md for the reverse-engineered wire
-// format. Reads are anonymous — no bot credentials needed.
+// wiki.vortox.space): `query` is a raw Lua expression the wiki evaluates through Scribunto,
+// rate-limited by pingLimiter. Reads are anonymous — no bot credentials needed.
 import { isValidSlug } from "../utils/slug.js";
 import { logger, errorFields } from "../utils/logger.js";
 
@@ -107,7 +107,7 @@ function buildQuery(bucket: WikiBucket, fieldNames: string[], whereSlug: string 
     const fields = fieldNames.map((f) => `"${f}"`).join(",");
     const where = whereSlug !== undefined ? `.where("slug","=","${whereSlug}")` : "";
     // Dots, not colons — the shipped query-builder's __index metamethod
-    // double-binds `self` under colon syntax. See docs/notes/PLAN-wiki-cache.md.
+    // double-binds `self` under colon syntax (wiki/Module:EntityStore.lua chains the same way).
     return `mw.ext.bucket("${bucket}").select(${fields})${where}.limit(${limit}).run()`;
 }
 

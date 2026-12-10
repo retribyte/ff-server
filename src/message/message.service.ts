@@ -298,7 +298,7 @@ async function deleteMessage(episodeTitle: string, messageNo: number): Promise<v
     });
 }
 
-// --- Bulk persona stamping (write-time "set it once" path, PLAN-alias.md §4) ---
+// --- Bulk persona stamping (write-time "set it once" path) ---
 // personaId: null clears every matching message back to canonical
 // (character-only) attribution. Both variants revalidate character/persona
 // existence and ownership even though the controller already checked them

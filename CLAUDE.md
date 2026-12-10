@@ -45,7 +45,7 @@ data. Don't add a species table back.
   Postgres: `npm run docker:up -- db`. `npm run docker:down` stops both.
 - **Prod gets schema changes as SQL files in `prisma/prod-sql/`** (generated with
   `prisma migrate diff`, committed in the same PR, applied by the deploy; see
-  `prisma/prod-sql/README.md` and the runbook's "Schema changes"). `db push` below
+  `prisma/prod-sql/README.md` and "Schema changes" in `docs/deploying.md`). `db push` below
   is for dev only.
 - Schema changes go through **`npx prisma db push`** — `prisma/migrations/` is
   present but empty; this project isn't using versioned migrations day to day
@@ -92,9 +92,7 @@ data. Don't add a species table back.
   `new PrismaClient()` elsewhere: each client owns a pg pool, and prod
   Postgres allows only 20 connections.
 - **Prisma runs Rust-free** (`engineType = "client"` + `@prisma/adapter-pg`,
-  set up in `src/db.ts`), because production is FreeBSD (NearlyFreeSpeech),
-  where Prisma has no native engines. Run the Prisma CLI (`generate`, `db
-  push`) on Linux only; it fails on FreeBSD. With the adapter, P2002/P2003
+  set up in `src/db.ts`). With the adapter, P2002/P2003
   errors don't carry `meta.target`/`meta.field_name`; the constraint is in
   `meta.driverAdapterError.cause.constraint` (see `constraintNames` in
   `src/utils/import.ts`). `.env` is loaded by `dotenv/config`, the first
@@ -181,8 +179,7 @@ data. Don't add a species table back.
   `admin.password_reset`, `admin.job_started`/`finished`, `wiki.*`, `booru.unavailable`,
   `process.*`); `GET /admin/logs?event=auth` matches the prefix. Never put passwords,
   tokens or request bodies in fields (secret-looking keys are redacted as a backstop).
-  On NFSN stdout/stderr also land in `/home/logs/daemon_ffserver.log`; the file sink
-  needs a `LOG_DIR` the `web` user can write (unset it there and a failed write is
+  The file sink needs a `LOG_DIR` the service user can write (a failed write is
   reported once, not fatal).
 - **Word counts are cached in memory** (`src/utils/word-counts.ts`): characters'
   `quoteWordCount` and stories' and chapters' `wordCount` are computed for every row

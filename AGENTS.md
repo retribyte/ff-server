@@ -33,7 +33,7 @@ actually there.
   Postgres: `npm run docker:up -- db`. `npm run docker:down` stops both.
 - **A merge to `main` deploys to production**, and prod gets schema changes as SQL
   files in `prisma/prod-sql/`, committed in the same PR and applied by the deploy
-  (see `prisma/prod-sql/README.md` and "Schema changes" in `docs/deploy-nfsn.md`).
+  (see `prisma/prod-sql/README.md` and "Schema changes" in `docs/deploying.md`).
   `db push` below is for dev only.
 - Schema changes go through **`npx prisma db push`** — `prisma/migrations/` is
   present but empty; this project isn't using versioned migrations day to day
@@ -49,9 +49,7 @@ actually there.
   `new PrismaClient()` elsewhere: each client owns a pg pool, and prod
   Postgres allows only 20 connections.
 - **Prisma runs Rust-free** (`engineType = "client"` + `@prisma/adapter-pg`,
-  set up in `src/db.ts`), because production is FreeBSD (NearlyFreeSpeech),
-  where Prisma has no native engines. Run the Prisma CLI (`generate`, `db
-  push`) on Linux only; it fails on FreeBSD. With the adapter, P2002/P2003
+  set up in `src/db.ts`). With the adapter, P2002/P2003
   errors don't carry `meta.target`/`meta.field_name`; the constraint is in
   `meta.driverAdapterError.cause.constraint` (see `constraintNames` in
   `src/utils/import.ts`). `.env` is loaded by `dotenv/config`, the first

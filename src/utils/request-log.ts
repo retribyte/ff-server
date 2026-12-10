@@ -6,7 +6,7 @@ import { logger, requestContext } from "./logger.js";
 
 const SKIP_PREFIX = "/api/docs/"; // swagger-ui's static assets
 
-/** The client's address: behind Cloudflare and NFSN's proxy, req.ip is the proxy's. */
+/** The client's address: behind Cloudflare and a proxy, req.ip is the proxy's. */
 export function clientIp(req: Request): string | undefined {
     const cf = req.get("cf-connecting-ip");
     if (cf) return cf;

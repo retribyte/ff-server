@@ -1,6 +1,6 @@
 /**
  * Speaker operations: moving who voices archive lines between characters
- * and NPC personas (PLAN-mvp.md Phase 2). The admin endpoints
+ * and NPC personas. The admin endpoints
  * (speaker.controller.ts) and the seed script that applies the reviewed
  * speaker spreadsheet (prisma/scripts/seed-npc-personas.ts) both go through
  * these functions, so a fresh seed and a hand-fixed dev DB end up the same.

@@ -1,8 +1,7 @@
 name: CI / Deploy
 
-# PRs: typecheck + tests. Push to main: the same, then deploy on the home
-# server with scripts/deploy-local.sh (self-hosted runner; scripts/deploy-nfsn.sh is
-# the NearlyFreeSpeech failover). See docs/migrate-home-server.md and docs/deploy-nfsn.md.
+# PRs: typecheck + tests. Push to main: the same, then deploy with
+# scripts/deploy-local.sh on the self-hosted runner. See docs/deploying.md.
 #
 # SCHEMA CHANGES: a PR that changes prisma/schema.prisma adds a SQL file under
 # prisma/prod-sql/. The `schema` job lints it and proves on a scratch Postgres that
@@ -98,11 +97,9 @@ jobs:
           scripts/tag-release.sh
 
 
-  # Runs on the home server's self-hosted runner (docs/migrate-home-server.md in
-  # ff-server). The repo is public, so NOTHING else may run there: this job only
-  # runs for main, and the runner's job-started hook refuses any job that isn't a
-  # push or manual run on main of this repo (fork PRs can edit workflows, so the
-  # `if:` alone isn't enough). scripts/deploy-nfsn.sh stays as the failover path.
+  # The repo is public, so nothing but this job may run on the self-hosted runner:
+  # it only runs for main, and the runner refuses any other job host-side (fork PRs
+  # can edit workflows, so the `if:` alone isn't enough).
   deploy:
     needs: [test, version]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

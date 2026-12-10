@@ -1,7 +1,7 @@
 /**
  * NPC speaker conversion: applies the reviewed speaker spreadsheet
  * (seed-data/npc-speakers.csv, one row per legacy Character) through the
- * speaker operations in src/speaker/speaker.service.ts. PLAN-mvp.md Phase 2.
+ * speaker operations in src/speaker/speaker.service.ts.
  *
  * seed-legacy.ts turns every transcript speaker tag into a Character, so a
  * fresh seed recreates "Enemy A" and "Llamanian Guard" as characters. This

@@ -1,7 +1,6 @@
 // Validation for uploaded avatars, which arrive as data: URLs in a character's
 // or persona's `image` field. This reads the PNG container without decoding the
-// pixels: native image libraries don't run on the FreeBSD host, and a browser
-// that can't decode a file just shows the letter tile.
+// pixels: a browser that can't decode a file just shows the letter tile.
 
 /** Sprites are 14x14; PixelAvatar adds its 1px outline around that when drawing. */
 export const AVATAR_MAX_SIDE = 14;

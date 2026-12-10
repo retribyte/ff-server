@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the complete production database locally, then dump it for the NFSN
-# host (restore it there with a pg_restore job; see docs/deploy-nfsn.md).
+# Build the complete production database locally, then dump it for restoring on
+# the production host (see "Building and restoring the database" in docs/deploying.md).
 #
 #   scripts/build-prod-db.sh <ff-site checkout>
 #

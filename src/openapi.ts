@@ -1381,7 +1381,7 @@ const spec = {
             post: {
                 tags: ["Messages", "Personas"],
                 summary: "Bulk-stamp personaId on every message of a character within this episode (owner of the character, or admin)",
-                description: "Write-time 'set it once' bulk assignment (PLAN-alias.md §4): sets personaId on every message matching {characterId} in this episode. personaId: null clears those messages back to canonical (character-only) attribution. Exceptions afterward go through the per-message PUT.",
+                description: "Write-time 'set it once' bulk assignment: sets personaId on every message matching {characterId} in this episode. personaId: null clears those messages back to canonical (character-only) attribution. Exceptions afterward go through the per-message PUT.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "episodeTitle", in: "path", required: true, schema: { type: "string" } }],
                 requestBody: {

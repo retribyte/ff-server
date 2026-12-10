@@ -1,5 +1,5 @@
 /**
- * Whole-bucket refresh of the wiki cache (see docs/notes/PLAN-wiki-cache.md). One
+ * Whole-bucket refresh of the wiki cache. One
  * `.limit(500).run()` pull per bucket retrieves every row given current
  * bucket sizes (characters 58, species 43, items 9 as of 2026-10) — no
  * pagination needed.
