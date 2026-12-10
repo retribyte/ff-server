@@ -16,7 +16,7 @@
 # anything left over means the SQL is missing or wrong.
 #
 # The scratch DB has no rows, so this can't prove the SQL works on real data. See
-# "Schema changes" in docs/deploy-nfsn.md.
+# "Schema changes" in docs/deploying.md.
 set -euo pipefail
 
 BASE="${1:?usage: verify-schema-sql.sh <base ref, e.g. origin/main>}"
@@ -30,7 +30,7 @@ if git diff --quiet "$BASE"...HEAD -- prisma/schema.prisma; then schema_changed=
 if [ -n "$changed" ]; then
     echo "::error::Merged migrations can't be changed or removed. These were:" >&2
     echo "$changed" >&2
-    echo "Add a new file instead. A merged file that FAILED on prod needs the recovery in docs/deploy-nfsn.md, \"When a migration fails\"." >&2
+    echo "Add a new file instead. A merged file that FAILED on prod needs the recovery in docs/deploying.md, \"When a migration fails\"." >&2
     exit 1
 fi
 if [ "$schema_changed" = 0 ] && [ -z "$added" ]; then

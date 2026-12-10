@@ -5,8 +5,8 @@
 #   apply-prod-sql.sh --pending <dir>   only run the checks and list what's pending
 #
 # Connection via the usual PG* environment. Plain POSIX sh + psql, so the same
-# file runs on the NFSN host (FreeBSD, over the jobs queue), in CI against a
-# scratch database, and on a dev machine.
+# file runs on the production host, in CI against a scratch database, and on a
+# dev machine.
 #
 # - Files are *.sql, applied in filename order (byte order). Name them
 #   YYYYMMDDHHMM_what-it-does.sql so the order is the order they were written.

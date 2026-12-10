@@ -1,8 +1,8 @@
 # Production SQL migrations
 
 Every `*.sql` file here is applied to the production database, once each, by
-`scripts/deploy-nfsn.sh` (so by CI when a PR merges to `main`) **before** the
-new code is uploaded. See "Schema changes" in `docs/deploy-nfsn.md`.
+`scripts/deploy-local.sh` (so by CI when a PR merges to `main`) **before** the
+new code is installed. See "Schema changes" in `docs/deploying.md`.
 
 Add a file in the same PR as any `prisma/schema.prisma` change:
 
@@ -34,4 +34,4 @@ changes, so delete them); never edit a file after it has merged; the filename is
 `[0-9A-Za-z._-]+.sql`.
 
 If a merged file fails on production, every deploy stops until it's recovered: see
-"When a migration fails" in `docs/deploy-nfsn.md`.
+"When a migration fails" in `docs/deploying.md`.

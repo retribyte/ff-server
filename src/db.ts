@@ -2,8 +2,7 @@
 // calling `new PrismaClient()`.
 //
 // The client uses the Rust-free engine (`engineType = "client"` in
-// schema.prisma) with @prisma/adapter-pg, because production runs on FreeBSD,
-// where Prisma ships no native engines. Each client owns a pg connection pool,
+// schema.prisma) with @prisma/adapter-pg. Each client owns a pg connection pool,
 // so share this singleton. Separate clients would each open their own pool and
 // quickly exceed Postgres's max_connections.
 

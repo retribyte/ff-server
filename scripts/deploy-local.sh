@@ -1,26 +1,17 @@
 #!/usr/bin/env bash
-# Build ff-server and deploy it on THIS machine: the home server, where the
-# self-hosted GitHub Actions runner runs it (see docs/migrate-home-server.md).
-# The NFSN equivalent is scripts/deploy-nfsn.sh, kept for failover.
+# Build ff-server and deploy it on the production host, where the self-hosted
+# runner runs it (see docs/deploying.md): build, back up + run pending SQL, install,
+# restart. Needs sudo for exactly `systemctl restart ffserver`.
 #
-#   scripts/deploy-local.sh     build, back up + run pending SQL, install, restart
-#
-# Run it as a member of group `ff` (the `runner` user) from a clean checkout. It
-# needs sudo for exactly `systemctl restart ffserver` (a sudoers drop-in).
-#
-# On the host:
-#   /srv/ff/ff-server/   dist/, package*.json, node_modules/, REVISION
-#                        plus .env and run.sh, which this never touches
-#   /srv/ff/prod-sql/    files/ + the applier (copies), backups/ (last 3 dumps)
-#   /srv/ff/ff-db.pw     role ff's password (group ff readable)
-# Env: FF_ROOT (default /srv/ff) overrides the base directory.
+# Env (set on the host, never in the repo): FF_ROOT, the deploy base directory;
+# FF_API_PORT, the port ffserver listens on.
 set -euo pipefail
 umask 027   # group ff (the service) reads what we write; nobody else does
 
-FF_ROOT="${FF_ROOT:-/srv/ff}"
+: "${FF_ROOT:?set FF_ROOT on the host}" "${FF_API_PORT:?set FF_API_PORT on the host}"
 DEST="$FF_ROOT/ff-server"
 SQL_DIR="$FF_ROOT/prod-sql"
-PORT=41730
+PORT="$FF_API_PORT"
 
 cd "$(dirname "$0")/.."
 if [ -n "$(git status --porcelain)" ]; then
@@ -51,11 +42,11 @@ if [ -n "$pending" ]; then
     BACKUP="$SQL_DIR/backups/migrate-$(date -u +%Y%m%d%H%M%S)-$REVISION"
     pg_dump -Fc -f "$BACKUP.tmp"
     mv "$BACKUP.tmp" "$BACKUP.dump"
-    echo "== backup: $BACKUP.dump"
+    echo "== backup: $(basename "$BACKUP").dump"
     ls -1t "$SQL_DIR"/backups/*.dump | tail -n +4 | xargs -r rm -f --
 fi
 if ! sh "$SQL_DIR/apply-prod-sql.sh" "$SQL_DIR/files"; then
-    echo "migration failed; NOT deploying. Prod is still on the previous code. See \"When a migration fails\" in docs/deploy-nfsn.md." >&2
+    echo "migration failed; NOT deploying. Prod is still on the previous code. See \"When a migration fails\" in docs/deploying.md." >&2
     exit 1
 fi
 
@@ -64,7 +55,7 @@ echo "== install"
 rsync -rlpt --delete --chmod=D2750,F640 dist package.json package-lock.json "$DEST/"
 
 # Reinstall dependencies only when the lockfile changed. --ignore-scripts: the
-# generated client is copied in below, as on NFSN.
+# generated client is copied in below.
 LOCK_HASH="$(sha256sum package-lock.json | cut -d' ' -f1)"
 if [ "$(cat "$DEST/node_modules/.lock-hash" 2>/dev/null)" != "$LOCK_HASH" ]; then
     echo "== npm ci --omit=dev (lockfile changed)"
@@ -78,8 +69,7 @@ echo "$REVISION" > "$DEST/REVISION"
 
 echo "== restart ffserver"
 sudo -n systemctl restart ffserver
-# Straight to loopback: no Cloudflare in the way, and no canonical-host redirect
-# (that only fires for *.nfshost.com and www. names).
+# Straight to loopback: no Cloudflare in the way, and no canonical-host redirect.
 code=000
 up=0
 for _ in $(seq 1 30); do

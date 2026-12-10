@@ -33,7 +33,7 @@ next patch (`v1.2.3` -> `v1.2.4`). A `[minor]` goes `v1.2.4` -> `v1.3.0`.
 
 ## Where the version lives
 
-- **Deployed build:** `scripts/write-version.mjs` (run by `scripts/deploy-nfsn.sh`
+- **Deployed build:** `scripts/write-version.mjs` (run by `scripts/deploy-local.sh`
   after `tsc`) writes `dist/version.json`, because the host has no git. CI checks
   out with `fetch-depth: 0` so the tags are there.
 - **Dev:** `src/utils/version.ts` asks `git describe` once at startup.

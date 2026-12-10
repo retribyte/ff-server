@@ -78,29 +78,13 @@ The API is accessible at `http://localhost:3000/api/`. API docs are served at `h
 
 ## Production
 
-The live site is https://vortox.space (NearlyFreeSpeech.NET, FreeBSD, behind
-Cloudflare). **Read [`docs/deploy-nfsn.md`](docs/deploy-nfsn.md) first**: it has
-the host layout, daemons, proxies, and how to run anything that touches the
-production database.
-
-Merging to `main` deploys automatically (GitHub Actions: tests, then
-`scripts/deploy-nfsn.sh`; see "Deploying" in the runbook, including the PR flow
-and the secrets). To deploy by hand instead, from a clean, committed, pushed
-checkout on Linux (needs the NFSN SSH key, `~/.ssh/booru` by default, or set
-`NFSN_KEY`):
-
-```bash
-scripts/deploy-nfsn.sh               # ff-server: build, upload, restart, health check
-(cd ../ff-site && scripts/deploy-nfsn.sh)   # the site, if it changed too
-```
+The live site is https://vortox.space, self-hosted behind Cloudflare. Merging to
+`main` deploys automatically: see [`docs/deploying.md`](docs/deploying.md) for the
+PR flow, schema changes, failed migrations and rollbacks.
 
 - **Schema changes ship as reviewed SQL** in `prisma/prod-sql/`, in the same PR as
-  the `schema.prisma` change (see "Schema changes" in the deploy notes). CI checks
-  it, and the deploy applies it on the host before the new code. Never `prisma db
-  push` against prod: the Prisma CLI can't run on FreeBSD, and the production
-  database is the source of truth.
-- Prisma runs without native engines (`engineType = "client"` +
-  `@prisma/adapter-pg`, in `src/db.ts`), which is why it works on FreeBSD.
-- Production-only env (in the host's `.env`, not deployed): `HOST=127.0.0.1`,
-  `PORT=41730`, `CANONICAL_HOST=vortox.space` (308s requests by any other
-  host name to it), plus fresh secrets.
+  the `schema.prisma` change. CI checks it, and the deploy applies it before the new
+  code. Never `prisma db push` against prod: the production database is the source
+  of truth.
+- Production-only env (in the host's `.env`, not deployed): `HOST`, `PORT`,
+  `CANONICAL_HOST=vortox.space` (308s `www.` to it), plus fresh secrets.

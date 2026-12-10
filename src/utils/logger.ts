@@ -1,7 +1,6 @@
 // Structured logging: one JSON object per line.
 //
-// Every entry goes to stdout (stderr for warn/error; NFSN keeps both in the
-// daemon's log), into an in-memory ring buffer the /admin page reads, and, once
+// Every entry goes to stdout (stderr for warn/error), into an in-memory ring buffer the /admin page reads, and, once
 // `initLogging()` has run, into a daily file `<LOG_DIR>/app-YYYY-MM-DD.log`.
 // Files older than LOG_RETENTION_DAYS (default 90) are deleted.
 //

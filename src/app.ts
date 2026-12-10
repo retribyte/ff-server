@@ -30,8 +30,7 @@ class App {
         this.app = express();
         // First, so every response (redirects included) gets a log line
         this.app.use(requestLogger);
-        // First: requests by the NFSN default name (or www.) go to the canonical
-        // host, behind Cloudflare. Off unless CANONICAL_HOST is set.
+        // www. goes to the canonical host. Off unless CANONICAL_HOST is set.
         this.app.use((req: Request, res: Response, next: NextFunction) => {
             const host = requestHost(req.get("x-forwarded-host"), req.get("host"));
             const target = canonicalRedirectUrl(process.env.CANONICAL_HOST, host, req.originalUrl);
