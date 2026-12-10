@@ -332,6 +332,7 @@ export function parseBodyTree(value: unknown, placeName: string | null = null): 
             throw new GalaxyInputError(`A pair of ${body.type} needs its two ${body.type} under children`);
         }
         if (body.kind === "BARYCENTER") checkPairZone(body.type, tree.children);
+        if (body.kind === "BARYCENTER" && body.type === "stars") checkOneStarZone(tree.children);
         return tree;
     };
     return walk(value[0], null);
@@ -376,6 +377,23 @@ export function checkPairZone(pairType: string, children: ZoneNode[], changedId?
     if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError(`A paired ${paired} must orbit closer than its first ${zoneNoun(first, pairType)}.`);
     const moved = others.find((o) => o.id === changedId && inner(o) <= zone) ?? first;
     throw new GalaxyInputError(`A ${zoneNoun(moved, pairType)} must orbit further than its ${pairType}.`);
+}
+
+/** Anything circling only one star of a pair stays within this share of the distance between the stars. */
+export const ONE_STAR_SHARE = 1 / 3;
+
+/** Same rule as ff-site's `pairZoneLimits`: keep in step. `changedId` picks which refusal to give. */
+export function checkOneStarZone(children: ZoneNode[], changedId?: number) {
+    const members = children.filter((c) => isMember("stars", c));
+    if (members.length !== 2) return;
+    const limit = members.reduce((sum, m) => sum + (m.orbit ?? 0), 0) * ONE_STAR_SHARE;
+    const outer = (o: ZoneNode) => o.orbit! + (o.kind === "BELT" ? (o.width ?? 0) / 2 : 0);
+    const circling = members.flatMap((m) => (m.children ?? []).filter((k) => k.orbit !== null && !(m.kind === "BARYCENTER" && isMember(m.type, k))));
+    const far = circling.filter((k) => outer(k) > limit + 1e-9);
+    if (!far.length) return;
+    if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError("Paired stars must be at least three times as far apart as anything circling only one of them.");
+    const moved = far.find((k) => k.id === changedId) ?? far[0];
+    throw new GalaxyInputError(`A ${zoneNoun(moved, "stars")} circling one of a pair of stars must orbit within a third of the distance between them.`);
 }
 
 export function componentCount(type: string, children: Orbiter[]): number {

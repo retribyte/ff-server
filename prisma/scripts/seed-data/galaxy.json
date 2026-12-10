@@ -1377,24 +1377,22 @@
                         "kind": "STAR",
                         "name": null,
                         "type": "blue_giant",
-                        "orbit": 1,
-                        "children": [
-                            {
-                                "kind": "PLANET",
-                                "name": "Rothvar",
-                                "slug": "rothvar",
-                                "type": "rocky",
-                                "radiusKm": 5560,
-                                "orbit": 71.7,
-                                "description": "Homeworld of the Erizoalans, glowing purple from space."
-                            }
-                        ]
+                        "orbit": 1
                     },
                     {
                         "kind": "STAR",
                         "name": null,
                         "type": "white",
                         "orbit": 8
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Rothvar",
+                        "slug": "rothvar",
+                        "type": "rocky",
+                        "radiusKm": 5560,
+                        "orbit": 71.7,
+                        "description": "Homeworld of the Erizoalans, glowing purple from space."
                     }
                 ]
             }

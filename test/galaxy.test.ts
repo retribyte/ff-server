@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkOneStarZone, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -262,6 +262,32 @@ test("checkPairZone keeps a pair inside what circles it, and that outside the pa
     assert.throws(() => checkPairZone("planets", [p1, p2, { id: 11, kind: "MOON", type: "ice", orbit: 25000 }], 11), { message: "A moon must orbit further than its planets." });
     assert.throws(() => checkPairZone("planets", [p1, p2, { id: 12, kind: "BELT", type: "ice", orbit: 40000, width: 30000 }], 12), { message: "A ring must orbit further than its planets." });
     assert.throws(() => checkPairZone("planets", [p1, { ...p2, orbit: 90000 }, { id: 11, kind: "MOON", type: "ice", orbit: 50000 }], 10), { message: "A paired planet must orbit closer than its first moon." });
+});
+
+test("checkOneStarZone keeps what circles one star of a pair within a third of the stars' distance", () => {
+    const planet = { id: 3, kind: "PLANET" as const, type: "rocky", orbit: 2 };
+    const a = { id: 1, kind: "STAR" as const, type: "blue_giant", orbit: 1, children: [planet] };
+    const b = { id: 2, kind: "STAR" as const, type: "white", orbit: 8 };
+    assert.doesNotThrow(() => checkOneStarZone([a, b], 3));
+    // Rothvar: 71.7 AU round one star of a pair 9 AU apart
+    assert.throws(() => checkOneStarZone([{ ...a, children: [{ ...planet, orbit: 71.7 }] }, b], 3), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
+    // The stars moved closer than three times the planet's orbit
+    assert.throws(() => checkOneStarZone([a, { ...b, orbit: 4 }], 2), { message: "Paired stars must be at least three times as far apart as anything circling only one of them." });
+    // A belt counts to its band's outer edge
+    assert.throws(() => checkOneStarZone([{ ...a, children: [{ id: 4, kind: "BELT" as const, type: "rocky", orbit: 2.5, width: 1.2 }] }, b], 4), { message: "A belt circling one of a pair of stars must orbit within a third of the distance between them." });
+    // Round an inner pair, what circles both of its stars counts; its own stars don't
+    const inner = { id: 5, kind: "BARYCENTER" as const, type: "stars", orbit: 1, children: [{ id: 6, kind: "STAR" as const, type: "orange", orbit: 0.1 }, { id: 7, kind: "STAR" as const, type: "orange", orbit: 0.1 }, { ...planet, orbit: 4 }] };
+    assert.throws(() => checkOneStarZone([inner, b], 3), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
+    assert.doesNotThrow(() => checkOneStarZone([{ ...inner, children: inner.children.slice(0, 2) }, b]));
+});
+
+test("parseBodyTree refuses a new system whose planet circles one star too far out", () => {
+    const tree = (planetOrbit: number) => [{ kind: "BARYCENTER", type: "stars", children: [
+        { kind: "STAR", type: "orange", name: "Aa", orbit: 1, children: [{ kind: "PLANET", type: "rocky", radiusKm: 6000, orbit: planetOrbit }] },
+        { kind: "STAR", type: "red_dwarf", name: "Ab", orbit: 8 },
+    ] }];
+    assert.doesNotThrow(() => parseBodyTree(tree(2), "Zone"));
+    assert.throws(() => parseBodyTree(tree(71.7), "Zone"), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
 });
 
 test("parseBodyTree refuses a new system whose planet orbits among its pair of stars", () => {
