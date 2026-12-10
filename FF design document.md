@@ -248,7 +248,7 @@ This section captures the *entities* and *relationships* the System must represe
 
 ### 4.6 Wiki cache layer
 
-A subset of quick-reference fields (birthdate, birthplace, sex, height/weight, hair/eyes, home planet, aliases, relationships, species on Character) live on the wiki, not in Postgres, and are read at request time through a `WikiCache` table backed by the wiki's Bucket extension — not modeled here as first-class fields. See `PLAN-wiki-cache.md` and `src/wiki/` for the read path.
+A subset of quick-reference fields (birthdate, birthplace, sex, height/weight, hair/eyes, home planet, aliases, relationships, species on Character) live on the wiki, not in Postgres, and are read at request time through a `WikiCache` table backed by the wiki's Bucket extension — not modeled here as first-class fields. See `src/wiki/` for the read path.
 
 ---
 

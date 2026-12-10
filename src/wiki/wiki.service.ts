@@ -1,4 +1,4 @@
-// Cache-aside read path over the wiki's Bucket data. See docs/notes/PLAN-wiki-cache.md.
+// Cache-aside read path over the wiki's Bucket data.
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
 import { sanitizeText } from "../utils/sanitize.js";
@@ -17,8 +17,7 @@ function isStale(fetchedAt: Date, isNegative: boolean): boolean {
 // Wiki text fields carry raw wikitext debris (`{{Icon|Duckett}}`,
 // `<small>`, stray `[[...]]`) — sanitizeText only strips HTML tags, not
 // wikitext syntax, so template invocations and page links need their own
-// pass. This is deliberately a couple of regexes, not a wikitext parser
-// (out of scope per docs/notes/PLAN-wiki-cache.md) — good enough to keep debris out of
+// pass. This is deliberately a couple of regexes, not a wikitext parser — good enough to keep debris out of
 // display strings, not a faithful render.
 function stripWikitextDebris(text: string): string {
     return text

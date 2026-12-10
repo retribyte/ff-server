@@ -116,8 +116,7 @@ const initializeMessageRoutes = (): Router => {
 
     // POST /api/episodes/:episodeTitle/personas/apply: Bulk-stamp personaId
     // on every message of {characterId} within this episode; personaId: null
-    // clears back to canonical attribution. Owner-of-character or admin
-    // (PLAN-alias.md §4/§8.2).
+    // clears back to canonical attribution. Owner-of-character or admin.
     router.post("/episodes/:episodeTitle/personas/apply", authenticate, async (req: Request, res: Response) => {
         const { episodeTitle } = req.params;
         try {
@@ -134,7 +133,7 @@ const initializeMessageRoutes = (): Router => {
     // POST /api/seasons/:seasonTitle/personas/apply: Bulk-stamp personaId on
     // every message of {characterId} across every episode of this season;
     // personaId: null clears back to canonical attribution. Owner-of-character
-    // or admin (PLAN-alias.md §4/§8.2).
+    // or admin.
     router.post("/seasons/:seasonTitle/personas/apply", authenticate, async (req: Request, res: Response) => {
         const { seasonTitle } = req.params;
         try {

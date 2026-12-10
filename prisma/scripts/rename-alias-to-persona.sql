@@ -1,5 +1,4 @@
--- One-off migration: Alias -> Persona rename (see PLAN-alias.md §6, watch-out
--- #1 in §0). `prisma db push` cannot rename tables/columns — run against a
+-- One-off migration: Alias -> Persona rename. `prisma db push` cannot rename tables/columns — run against a
 -- bare `db push` diff it would DROP `aliases`/`messages."aliasId"` and
 -- recreate `personas`/`messages."personaId"` from scratch, losing data. This
 -- script does the rename with plain ALTER TABLE/COLUMN/CONSTRAINT statements
