@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -238,4 +238,38 @@ test("a belt's width stays under twice its orbit", () => {
 test("ids are whole numbers an int4 column can hold", () => {
     assert.ok(isId(1) && isId(ID_MAX));
     for (const bad of [0, -1, 1.5, ID_MAX + 1, 1e12, "3", null]) assert.equal(isId(bad), false, String(bad));
+});
+
+test("checkPairZone keeps a pair inside what circles it, and that outside the pair", () => {
+    const a = { id: 1, kind: "STAR" as const, type: "black_hole", orbit: 0.01 };
+    const b = { id: 2, kind: "STAR" as const, type: "blue_giant", orbit: 0.2 };
+    const planet = { id: 3, kind: "PLANET" as const, type: "gas", orbit: 4.39 };
+    assert.doesNotThrow(() => checkPairZone("stars", [a, b, planet], 2));
+    // A star moved out past the planet (KD81)
+    const far = { ...b, orbit: 23.4 };
+    assert.throws(() => checkPairZone("stars", [a, far, planet], 2), { message: "A paired star must orbit closer than its first planet." });
+    // A planet moved in among the stars
+    assert.throws(() => checkPairZone("stars", [a, b, { ...planet, orbit: 0.1 }], 3), { message: "A planet must orbit further than its stars." });
+    // A belt counts from its band's inner edge; a station by its orbit
+    assert.throws(() => checkPairZone("stars", [a, b, { id: 4, kind: "BELT", type: "rocky", orbit: 0.5, width: 0.7 }], 4), { message: "A belt must orbit further than its stars." });
+    assert.throws(() => checkPairZone("stars", [a, far, { id: 5, kind: "STATION", type: "artificial", orbit: 3 }, planet], 2), { message: "A paired star must orbit closer than its first station." });
+    // An inner pair reaches its orbit plus its own farther star's
+    const inner = { id: 6, kind: "BARYCENTER" as const, type: "stars", orbit: 3, children: [{ id: 7, kind: "STAR" as const, type: "orange", orbit: 1.5 }, { id: 8, kind: "STAR" as const, type: "orange", orbit: 1 }] };
+    assert.throws(() => checkPairZone("stars", [a, inner, planet], 6), { message: "A paired star must orbit closer than its first planet." });
+    // Round a pair of planets: moons and rings
+    const p1 = { id: 9, kind: "PLANET" as const, type: "rocky", orbit: 20000 };
+    const p2 = { id: 10, kind: "PLANET" as const, type: "rocky", orbit: 30000 };
+    assert.throws(() => checkPairZone("planets", [p1, p2, { id: 11, kind: "MOON", type: "ice", orbit: 25000 }], 11), { message: "A moon must orbit further than its planets." });
+    assert.throws(() => checkPairZone("planets", [p1, p2, { id: 12, kind: "BELT", type: "ice", orbit: 40000, width: 30000 }], 12), { message: "A ring must orbit further than its planets." });
+    assert.throws(() => checkPairZone("planets", [p1, { ...p2, orbit: 90000 }, { id: 11, kind: "MOON", type: "ice", orbit: 50000 }], 10), { message: "A paired planet must orbit closer than its first moon." });
+});
+
+test("parseBodyTree refuses a new system whose planet orbits among its pair of stars", () => {
+    const tree = (planetOrbit: number) => [{ kind: "BARYCENTER", type: "stars", children: [
+        { kind: "STAR", type: "orange", name: "Aa", orbit: 0.5 },
+        { kind: "STAR", type: "red_dwarf", name: "Ab", orbit: 1 },
+        { kind: "PLANET", type: "rocky", radiusKm: 6000, orbit: planetOrbit },
+    ] }];
+    assert.doesNotThrow(() => parseBodyTree(tree(3), "Zone"));
+    assert.throws(() => parseBodyTree(tree(0.8), "Zone"), { message: "A planet must orbit further than its stars." });
 });

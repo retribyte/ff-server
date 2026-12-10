@@ -379,9 +379,58 @@ export function parseBodyTree(value: unknown, placeName: string | null = null): 
         if (body.kind === "BARYCENTER" && componentCount(body.type, tree.children) !== 2) {
             throw new GalaxyInputError(`A pair of ${body.type} needs its two ${body.type} under children`);
         }
+        if (body.kind === "BARYCENTER") checkPairZone(body.type, tree.children);
         return tree;
     };
     return walk(value[0], null);
+}
+
+/** A body round a barycenter, for `checkPairZone`; `children` matter only for an inner pair (one of its two). */
+export interface ZoneNode {
+    id?: number;
+    kind: MapBodyKind;
+    type: string;
+    orbit: number | null;
+    width?: number | null;
+    children?: ZoneNode[];
+}
+
+const isMember = (type: string, c: Orbiter) => componentCount(type, [c]) === 1;
+
+/** How far out one of a pair reaches from the pair's center: its orbit, and for an inner pair, its own farthest one's reach too. */
+function memberReach(m: ZoneNode): number {
+    const own = m.kind === "BARYCENTER" ? Math.max(0, ...(m.children ?? []).filter((k) => isMember(m.type, k)).map(memberReach)) : 0;
+    return (m.orbit ?? 0) + own;
+}
+
+/** What a body round a pair is called in the refusals: a pair of planets is a planet, a belt round planets a ring. */
+function zoneNoun(b: ZoneNode, pairType: string): string {
+    if (b.kind === "BARYCENTER" || b.kind === "PLANET") return "planet";
+    if (b.kind === "BELT") return pairType === "planets" ? "ring" : "belt";
+    return b.kind.toLowerCase();
+}
+
+/**
+ * The pair's zone (the user's ruling, 2026-12-09): the two of a pair (stars, or planets) orbit
+ * inside everything else round their barycenter, and everything else outside both of them. The
+ * zone reaches the farther one's orbit (an inner pair: its orbit plus its own farther one's), and
+ * the rest start at their orbit (a belt or ring at its band's inner edge). `children` are the
+ * barycenter's; `changedId` the one just added or moved, which picks the refusal: one of the pair
+ * moved out ("closer than its first planet"), or something else moved in ("further than its
+ * stars"). The same rule as ff-site's `pairZone`: keep the two in step.
+ */
+export function checkPairZone(pairType: string, children: ZoneNode[], changedId?: number) {
+    const members = children.filter((c) => isMember(pairType, c));
+    const others = children.filter((c) => !isMember(pairType, c) && c.orbit !== null);
+    if (!members.length || !others.length) return;
+    const zone = Math.max(...members.map(memberReach));
+    const inner = (o: ZoneNode) => o.orbit! - (o.kind === "BELT" ? (o.width ?? 0) / 2 : 0);
+    const first = others.reduce((a, o) => (inner(o) < inner(a) ? o : a));
+    if (inner(first) > zone) return;
+    const paired = pairType === "stars" ? "star" : "planet";
+    if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError(`A paired ${paired} must orbit closer than its first ${zoneNoun(first, pairType)}.`);
+    const moved = others.find((o) => o.id === changedId && inner(o) <= zone) ?? first;
+    throw new GalaxyInputError(`A ${zoneNoun(moved, pairType)} must orbit further than its ${pairType}.`);
 }
 
 /** How many of `children` are components of a barycenter of `type`: stars (or inner pairs of stars), or planets. */

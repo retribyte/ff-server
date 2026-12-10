@@ -13,6 +13,7 @@ import {
     designationLike,
     isId,
     checkClearance,
+    checkPairZone,
     checkPlacement,
     parseBody,
     parseBodyTree,
@@ -21,6 +22,7 @@ import {
     type BodyInput,
     type BodyTreeInput,
     type PlaceInput,
+    type ZoneNode,
 } from "./galaxy.validation.js";
 
 // The galaxy map (tables map_places, map_bodies, map_travelogue). A place is a system
@@ -225,8 +227,33 @@ async function createBody(placeId: number, body: unknown) {
         checkNotDesignation(fields.name, await stemOf(tx, placeId), fields.kind);
         const slug = slugFor(fields.name, fields.slug);
         await assertBodySlugFree(tx, slug);
-        return await tx.mapBody.create({ data: { ...fields, slug, placeId, parentId: parentId as number } });
+        const created = await tx.mapBody.create({ data: { ...fields, slug, placeId, parentId: parentId as number } });
+        await checkZonesAround(tx, created.id);
+        return created;
     });
+}
+
+/** A barycenter's children for `checkPairZone`, an inner pair's own children with them. */
+async function zoneChildren(tx: Prisma.TransactionClient, barycenterId: number): Promise<ZoneNode[]> {
+    const kids: ZoneNode[] = await tx.mapBody.findMany({ where: { parentId: barycenterId }, select: { id: true, kind: true, type: true, orbit: true, width: true } });
+    for (const k of kids) if (k.kind === "BARYCENTER") k.children = await zoneChildren(tx, k.id!);
+    return kids;
+}
+
+/**
+ * Checks the pair zone (`checkPairZone`) round `bodyId`'s barycenter, if it has one, after it was
+ * added or moved; and when that barycenter is itself one of an outer pair, that pair's too, since
+ * the inner pair's reach changed with it. Run after the write, inside its transaction, so a
+ * refusal undoes it.
+ */
+async function checkZonesAround(tx: Prisma.TransactionClient, bodyId: number) {
+    let changed = await tx.mapBody.findUniqueOrThrow({ where: { id: bodyId }, select: { id: true, parentId: true } });
+    while (changed.parentId !== null) {
+        const parent = await tx.mapBody.findUniqueOrThrow({ where: { id: changed.parentId }, select: { id: true, kind: true, type: true, parentId: true } });
+        if (parent.kind !== "BARYCENTER") return;
+        checkPairZone(parent.type, await zoneChildren(tx, parent.id), changed.id);
+        changed = parent;
+    }
 }
 
 /** Edits a body. Its slug follows the rule in updatePlace. */
@@ -243,6 +270,7 @@ async function updateBody(id: number, body: unknown) {
         if (fields.slug !== undefined) await assertBodySlugFree(tx, fields.slug, id);
         const stemBefore = current.parentId === null && fields.name !== undefined ? await stemOf(tx, current.placeId) : null;
         const updated = await tx.mapBody.update({ where: { id }, data: fields });
+        if (fields.orbit !== undefined || fields.width !== undefined) await checkZonesAround(tx, id);
         if (current.parentId === null && fields.name !== undefined) await checkStemChange(tx, current.placeId, stemBefore);
         return updated;
     });
@@ -283,6 +311,9 @@ async function pairBody(id: number, body: unknown) {
             const kinds = current.kind === "STAR" ? (["PLANET", "BELT", "STATION"] as const) : (["MOON", "BELT", "STATION"] as const);
             await tx.mapBody.updateMany({ where: { parentId: id, kind: { in: [...kinds] } }, data: { parentId: barycenter.id } });
         }
+        // What now circles both must be outside the two (and the new pair inside any pair it is one of)
+        checkPairZone(type, await zoneChildren(tx, barycenter.id));
+        await checkZonesAround(tx, barycenter.id);
         return current.placeId;
     });
     return (await getPlaceById(placeId))!;
