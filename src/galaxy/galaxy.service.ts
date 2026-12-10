@@ -13,7 +13,7 @@ import {
     designationLike,
     isId,
     checkClearance,
-    checkOneStarZone,
+    checkOneOfPairZone,
     checkPairZone,
     checkPlacement,
     parseBody,
@@ -216,14 +216,14 @@ async function createBody(placeId: number, body: unknown) {
 
 async function zoneChildren(tx: Prisma.TransactionClient, barycenterId: number): Promise<ZoneNode[]> {
     const kids: ZoneNode[] = await tx.mapBody.findMany({ where: { parentId: barycenterId }, select: { id: true, kind: true, type: true, orbit: true, width: true } });
-    // A star's own children are what circles only that star of the pair
-    for (const k of kids) if (k.kind === "BARYCENTER" || k.kind === "STAR") k.children = await zoneChildren(tx, k.id!);
+    // A member's own children are what circles only that one of the pair
+    for (const k of kids) if (k.kind === "BARYCENTER" || k.kind === "STAR" || k.kind === "PLANET") k.children = await zoneChildren(tx, k.id!);
     return kids;
 }
 
 /** Also checks the outer pair, whose reach changes with an inner pair. Run inside the write's transaction so a refusal rolls it back. */
 async function checkZonesAround(tx: Prisma.TransactionClient, bodyId: number) {
-    await checkOneStarZonesAbove(tx, bodyId);
+    await checkOneOfPairZonesAbove(tx, bodyId);
     let changed = await tx.mapBody.findUniqueOrThrow({ where: { id: bodyId }, select: { id: true, parentId: true } });
     while (changed.parentId !== null) {
         const parent = await tx.mapBody.findUniqueOrThrow({ where: { id: changed.parentId }, select: { id: true, kind: true, type: true, parentId: true } });
@@ -233,12 +233,12 @@ async function checkZonesAround(tx: Prisma.TransactionClient, bodyId: number) {
     }
 }
 
-/** A body's orbit can break the one-star zone of any pair of stars above it, not just its parent's. */
-async function checkOneStarZonesAbove(tx: Prisma.TransactionClient, bodyId: number) {
+/** A body's orbit can break the one-of-a-pair zone of any pair above it, not just its parent's. */
+async function checkOneOfPairZonesAbove(tx: Prisma.TransactionClient, bodyId: number) {
     let up = (await tx.mapBody.findUniqueOrThrow({ where: { id: bodyId }, select: { parentId: true } })).parentId;
     while (up !== null) {
         const parent = await tx.mapBody.findUniqueOrThrow({ where: { id: up }, select: { id: true, kind: true, type: true, parentId: true } });
-        if (parent.kind === "BARYCENTER" && parent.type === "stars") checkOneStarZone(await zoneChildren(tx, parent.id), bodyId);
+        if (parent.kind === "BARYCENTER") checkOneOfPairZone(parent.type, await zoneChildren(tx, parent.id), bodyId);
         up = parent.parentId;
     }
 }
@@ -293,7 +293,7 @@ async function pairBody(id: number, body: unknown) {
         }
         const zone = await zoneChildren(tx, barycenter.id);
         checkPairZone(type, zone);
-        if (type === "stars") checkOneStarZone(zone, id);
+        checkOneOfPairZone(type, zone, id);
         await checkZonesAround(tx, barycenter.id);
         return current.placeId;
     });
