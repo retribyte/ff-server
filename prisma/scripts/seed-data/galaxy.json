@@ -17,6 +17,15 @@
                 "children": [
                     {
                         "kind": "PLANET",
+                        "name": "Mercury",
+                        "slug": "mercury",
+                        "type": "rocky",
+                        "color": "#9a938c",
+                        "radiusKm": 2440,
+                        "orbit": 0.387
+                    },
+                    {
+                        "kind": "PLANET",
                         "name": "Venus",
                         "slug": "venus",
                         "ordinal": 2,
@@ -57,6 +66,7 @@
                                 "name": "Luna",
                                 "slug": "luna",
                                 "type": "rocky",
+                                "color": "#77767b",
                                 "radiusKm": 1737,
                                 "orbit": 384400
                             }
@@ -90,12 +100,270 @@
                         ]
                     },
                     {
+                        "kind": "BELT",
+                        "name": "Asteroid Belt",
+                        "slug": "asteroid_belt",
+                        "type": "rocky",
+                        "orbit": 4.79143120285575,
+                        "width": 1.047456258129364
+                    },
+                    {
                         "kind": "PLANET",
                         "name": "Jupiter",
                         "slug": "jupiter",
                         "type": "gas",
                         "radiusKm": 69911,
-                        "orbit": 5.2
+                        "orbit": 5.2,
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "rocky",
+                                "color": "#8a6a50",
+                                "orbit": 125750,
+                                "width": 6500
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Io",
+                                "slug": "io",
+                                "type": "hell",
+                                "color": "#d9c24a",
+                                "radiusKm": 1822,
+                                "orbit": 421700
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Europa",
+                                "slug": "europa",
+                                "type": "ice",
+                                "radiusKm": 1561,
+                                "orbit": 671000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Ganymede",
+                                "slug": "ganymede",
+                                "type": "ice",
+                                "color": "#9c8f80",
+                                "radiusKm": 2634,
+                                "orbit": 1070400
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Callisto",
+                                "slug": "callisto",
+                                "type": "ice",
+                                "color": "#6b645c",
+                                "radiusKm": 2410,
+                                "orbit": 1882700
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Saturn",
+                        "slug": "saturn",
+                        "type": "gas",
+                        "color": "#f0d8a4",
+                        "radiusKm": 58232,
+                        "orbit": 9.58,
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#f0d8a4",
+                                "orbit": 105650,
+                                "width": 62300
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Mimas",
+                                "slug": "mimas",
+                                "type": "ice",
+                                "radiusKm": 198,
+                                "orbit": 185500
+                            },
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#f0d8a4",
+                                "orbit": 211750,
+                                "width": 42000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Enceladus",
+                                "slug": "enceladus",
+                                "type": "ice",
+                                "color": "#f4fbff",
+                                "radiusKm": 252,
+                                "orbit": 238000
+                            },
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#f0d8a4",
+                                "orbit": 266350,
+                                "width": 45300
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Tethys",
+                                "slug": "tethys",
+                                "type": "ice",
+                                "radiusKm": 531,
+                                "orbit": 294700
+                            },
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#f0d8a4",
+                                "orbit": 336050,
+                                "width": 67386.27168030942
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Dione",
+                                "slug": "dione",
+                                "type": "ice",
+                                "radiusKm": 561,
+                                "orbit": 377400
+                            },
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "orbit": 452250,
+                                "width": 119700
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Rhea",
+                                "slug": "rhea",
+                                "type": "ice",
+                                "radiusKm": 764,
+                                "orbit": 527100
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Titan",
+                                "slug": "titan",
+                                "type": "ice",
+                                "color": "#e0a040",
+                                "radiusKm": 2575,
+                                "orbit": 1221900
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Iapetus",
+                                "slug": "iapetus",
+                                "type": "ice",
+                                "color": "#9a8468",
+                                "radiusKm": 735,
+                                "orbit": 3560800
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Uranus",
+                        "slug": "uranus",
+                        "type": "gas",
+                        "color": "#9fd9dc",
+                        "radiusKm": 25362,
+                        "orbit": 19.2,
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#6a6d72",
+                                "orbit": 44575,
+                                "width": 13150
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Miranda",
+                                "slug": "miranda",
+                                "type": "ice",
+                                "radiusKm": 236,
+                                "orbit": 129900
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Ariel",
+                                "slug": "ariel",
+                                "type": "ice",
+                                "radiusKm": 579,
+                                "orbit": 190900
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Umbriel",
+                                "slug": "umbriel",
+                                "type": "ice",
+                                "color": "#6f7176",
+                                "radiusKm": 585,
+                                "orbit": 266000
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Titania",
+                                "slug": "titania",
+                                "type": "ice",
+                                "radiusKm": 789,
+                                "orbit": 436300
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Oberon",
+                                "slug": "oberon",
+                                "type": "ice",
+                                "radiusKm": 761,
+                                "orbit": 583500
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "PLANET",
+                        "name": "Neptune",
+                        "slug": "neptune",
+                        "type": "gas",
+                        "color": "#3f66d4",
+                        "radiusKm": 24622,
+                        "orbit": 30.07,
+                        "children": [
+                            {
+                                "kind": "BELT",
+                                "name": null,
+                                "type": "ice",
+                                "color": "#7d6a68",
+                                "orbit": 52425,
+                                "width": 21050
+                            },
+                            {
+                                "kind": "MOON",
+                                "name": "Triton",
+                                "slug": "triton",
+                                "type": "ice",
+                                "color": "#e3c4bc",
+                                "radiusKm": 1353,
+                                "orbit": 354800
+                            }
+                        ]
+                    },
+                    {
+                        "kind": "BELT",
+                        "name": "Kuiper Belt",
+                        "slug": "kuiper_belt",
+                        "type": "ice",
+                        "orbit": 42,
+                        "width": 16
                     }
                 ]
             }
