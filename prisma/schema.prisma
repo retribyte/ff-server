@@ -474,7 +474,7 @@ enum MapBodyKind {
   STATION
   // A ring when it orbits a planet or moon
   BELT
-  // Of a co-equal pair (type "stars" or "planets"); its components are its children
+  // Of a co-equal group (type "stars" or "planets"); its components are its children
   BARYCENTER
 }
 
@@ -528,11 +528,11 @@ model MapBody {
   radiusKm    Float? // null for stars: size comes from the type
   // Stars only, in Suns; null = the type's default
   massSun     Float?
-  // AU around a star or star pair, km otherwise. Belts: the band's middle. Null for the primary.
+  // AU around a star or group of stars, km otherwise. Belts: the band's middle. Null for the primary.
   orbit       Float?
   // Belts only, in the orbit's unit
   width       Float?
-  // Planets and planet pairs: "this is planet N", when inner neighbours aren't on the map. Null = counted.
+  // Planets and groups of planets: "this is planet N", when inner neighbours aren't on the map. Null = counted.
   ordinal     Int?
   // Stations only, member-entered: designation <primary>.<year>-<iteration>; none without a year
   builtYear   Int?

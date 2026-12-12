@@ -115,13 +115,13 @@ live). Don't add a species table back.
 - **Galaxy map** (`src/galaxy/`, read by ff-site's `/galaxy`): places (SYSTEM or LANDMARK,
   in klyr) hold bodies in one self-referential tree under a parentless primary (a star or
   a `stars` barycenter, created with the system and never deleted alone). A barycenter is
-  only created by `POST /galaxy/bodies/:id/pair` or with its two components in a new
+  only created by `POST /galaxy/bodies/:id/group` or with its components (two or more) in a new
   system's tree. What may orbit what is `PARENTS` in `galaxy.validation.ts`, which is pure
   and tested in `test/galaxy.test.ts`. Its key lists must match ff-site's `data.ts`; the
   site owns labels, colors and derived physics, and nothing derived is stored
   (designations included). Rules shared with the site, kept in step: `checkClearance` =
-  `satelliteRange` (with `DENSITY` copied from `COMPOSITIONS`), `checkPairZone` =
-  `pairZoneLimits`. The place's creator or an admin edits a place and its bodies; any
+  `satelliteRange` (with `DENSITY` copied from `COMPOSITIONS`), `checkGroupZone` and
+  `checkOneOfGroupZone` = `groupZoneLimits`. The place's creator or an admin edits a place and its bodies; any
   member adds places and tags episodes (needed as new campaigns happen). Travelogue tags
   hold the episode slug with no FK, so whatever changes an episode's slug moves its tags
   (`updateEpisode`, `episodeImport.ts`). Any change to a system's bodies takes `lockPlace`

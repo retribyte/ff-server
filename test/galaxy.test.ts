@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkOneOfPairZone, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, placeSlugFor, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkOneOfGroupZone, checkGroupZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, placeSlugFor, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -74,7 +74,7 @@ test("bodies are held to their kind's rules", () => {
     assert.equal(parseBody({ ...planet, ordinal: 3 }).ordinal, 3);
     assert.equal(parseBody({ ordinal: null }, true, "PLANET").ordinal, null);
     for (const bad of [0, 1.5, 100, "3"]) assert.throws(() => parseBody({ ...planet, ordinal: bad }), /ordinal must be/, String(bad));
-    assert.throws(() => parseBody({ kind: "MOON", name: "Luna", type: "rocky", radiusKm: 1737, orbit: 384400, ordinal: 1 }), /Only a planet \(or a pair of planets\)/);
+    assert.throws(() => parseBody({ kind: "MOON", name: "Luna", type: "rocky", radiusKm: 1737, orbit: 384400, ordinal: 1 }), /Only a planet \(or a group of planets\)/);
     for (const type of ["gaia", "forest", "hell"]) assert.equal(parseBody({ ...planet, type }).type, type);
     assert.throws(() => parseBody({ ...planet, type: "sunlike" }), /type must be one of/);
     assert.throws(() => parseBody({ kind: "STAR", type: "ocean" }), /type must be one of/);
@@ -95,7 +95,7 @@ test("a system's bodies are one primary with what may orbit under it", () => {
     assert.equal(tree.children[0].children[0].children[0].kind, "STATION");
     assert.throws(() => parseBodyTree(undefined), /needs its star/);
     assert.throws(() => parseBodyTree([]), /needs its star/);
-    assert.throws(() => parseBodyTree([planet]), /primary is a star or a pair of stars, not a planet/);
+    assert.throws(() => parseBodyTree([planet]), /primary is a star or a group of stars, not a planet/);
     assert.throws(() => parseBodyTree([{ kind: "STAR", type: "sunlike" }, { kind: "STAR", type: "white" }]), /needs its star/);
     assert.throws(() => parseBodyTree([{ kind: "STAR", type: "sunlike", children: [moon] }]), /moon orbits a planet/);
     // A belt circles the star, a planet or a moon (where it is a ring)
@@ -154,28 +154,28 @@ test("nothing is named like its system's designations", () => {
     assert.equal(parseBodyTree(tree("Barbona")).children[0].name, "Barbona");
 });
 
-test("a star may have companion stars, and a pair of stars or planets orbits its barycenter", () => {
+test("a star may have companion stars, and a group of stars or planets orbits its barycenter", () => {
     const moon = { kind: "MOON", type: "rocky", radiusKm: 1737, orbit: 384400 };
     // A companion orbits the primary with planets of its own
     const companion = parseBodyTree([{ kind: "STAR", name: "Gemella", type: "sunlike", children: [planet, { kind: "STAR", type: "red_dwarf", orbit: 40, children: [planet] }] }]);
     assert.equal(companion.children[1].children[0].kind, "PLANET");
-    // A pair of stars as the primary, a planet round both, and a pair of planets in a planet's slot with a moon round both
-    const pair = { kind: "BARYCENTER", type: "planets", orbit: 3, ordinal: 4, children: [{ ...planet, orbit: 9000 }, { ...planet, name: "Other", orbit: 11000 }, moon] };
-    const tree = parseBodyTree([{ kind: "BARYCENTER", type: "stars", children: [{ kind: "STAR", type: "sunlike", orbit: 0.1 }, { kind: "STAR", type: "orange", orbit: 0.12 }, planet, pair] }]);
+    // A group of stars as the primary, a planet round both, and a group of planets in a planet's slot with a moon round both
+    const group = { kind: "BARYCENTER", type: "planets", orbit: 3, ordinal: 4, children: [{ ...planet, orbit: 9000 }, { ...planet, name: "Other", orbit: 11000 }, moon] };
+    const tree = parseBodyTree([{ kind: "BARYCENTER", type: "stars", children: [{ kind: "STAR", type: "sunlike", orbit: 0.1 }, { kind: "STAR", type: "orange", orbit: 0.12 }, planet, group] }]);
     assert.deepEqual(tree.children.map((c) => c.kind), ["STAR", "STAR", "PLANET", "BARYCENTER"]);
     assert.equal(tree.children[3].ordinal, 4);
-    // A hierarchical triple: a pair inside a pair
+    // A hierarchical triple: a group inside a group
     parseBodyTree([{ kind: "BARYCENTER", type: "stars", children: [{ kind: "STAR", type: "sunlike", orbit: 1 }, { kind: "BARYCENTER", type: "stars", orbit: 1.5, children: [{ kind: "STAR", type: "red_dwarf", orbit: 0.01 }, { kind: "STAR", type: "red_dwarf", orbit: 0.012 }] }] }]);
 
     assert.ok(canOrbit({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "planets" }));
     assert.ok(!canOrbit({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "stars" }));
     assert.ok(!canOrbit({ kind: "STAR", type: "sunlike" }, { kind: "BARYCENTER", type: "planets" }));
     assert.ok(!canOrbit({ kind: "BARYCENTER", type: "planets" }, null));
-    assert.throws(() => parseBodyTree([{ kind: "BARYCENTER", type: "planets", orbit: 3, children: [planet] }]), /primary is a star or a pair of stars, not a pair of planets/);
-    assert.throws(() => parseBodyTree([{ kind: "STAR", type: "sunlike", children: [{ ...planet, children: [{ kind: "BARYCENTER", type: "planets", orbit: 9000 }] }] }]), /pair of planets orbits a star or a pair of stars/);
-    // One of a pair of planets leaves the planet number to the pair
-    assert.throws(() => checkPlacement({ kind: "PLANET", type: "rocky", orbit: 9000, ordinal: 2 }, { kind: "BARYCENTER", type: "planets" }), /pair takes the planet number/);
-    // A barycenter is a point of one of two types, and a planet pair alone takes an ordinal
+    assert.throws(() => parseBodyTree([{ kind: "BARYCENTER", type: "planets", orbit: 3, children: [planet] }]), /primary is a star or a group of stars, not a group of planets/);
+    assert.throws(() => parseBodyTree([{ kind: "STAR", type: "sunlike", children: [{ ...planet, children: [{ kind: "BARYCENTER", type: "planets", orbit: 9000 }] }] }]), /group of planets orbits a star or a group of stars/);
+    // One of a group of planets leaves the planet number to the group
+    assert.throws(() => checkPlacement({ kind: "PLANET", type: "rocky", orbit: 9000, ordinal: 2 }, { kind: "BARYCENTER", type: "planets" }), /group takes the planet number/);
+    // A barycenter is a point of one of two types, and a planet group alone takes an ordinal
     assert.throws(() => parseBody({ kind: "BARYCENTER", type: "moons" }), /type must be one of: stars, planets/);
     assert.throws(() => parseBody({ kind: "BARYCENTER", type: "stars", radiusKm: 5 }), /no radiusKm/);
     assert.throws(() => parseBody({ kind: "BARYCENTER", type: "stars", ordinal: 2 }), /Only a planet/);
@@ -197,7 +197,7 @@ test("a moon stays outside its planet's Roche limit, a station outside the plane
     assert.equal(Math.round(innerLimitKm({ kind: "MOON", type: "rocky" }, earth)!), 8027);
     assert.equal(Math.round(innerLimitKm({ kind: "MOON", type: "ice" }, earth)!), 11391);
     assert.equal(Math.round(innerLimitKm({ kind: "STATION", type: "artificial" }, earth)!), 6562);
-    // No limit round a pair of planets (no radius), a moon, or a star; nor for a ring
+    // No limit round a group of planets (no radius), a moon, or a star; nor for a ring
     assert.equal(innerLimitKm({ kind: "MOON", type: "rocky" }, { kind: "BARYCENTER", type: "planets", radiusKm: null }), null);
     assert.equal(innerLimitKm({ kind: "STATION", type: "artificial" }, { kind: "MOON", type: "rocky", radiusKm: 1737 }), null);
     assert.equal(innerLimitKm({ kind: "BELT", type: "ice" }, earth), null);
@@ -220,12 +220,12 @@ test("a whole system takes the system's name as its stem when the primary has no
     assert.doesNotThrow(() => parseBodyTree(tree(null), null));
 });
 
-test("a pair in a new system arrives with its two components", () => {
+test("a group in a new system arrives with its two components", () => {
     const star = (type: string) => ({ kind: "STAR", name: null, type, orbit: 1 });
-    const pair = (children: unknown[]) => [{ kind: "BARYCENTER", type: "stars", children }];
-    assert.doesNotThrow(() => parseBodyTree(pair([star("orange"), star("red_dwarf")])));
-    assert.throws(() => parseBodyTree(pair([star("orange")])), /needs its two stars/);
-    assert.throws(() => parseBodyTree(pair([])), /needs its two stars/);
+    const group = (children: unknown[]) => [{ kind: "BARYCENTER", type: "stars", children }];
+    assert.doesNotThrow(() => parseBodyTree(group([star("orange"), star("red_dwarf")])));
+    assert.throws(() => parseBodyTree(group([star("orange")])), /needs at least two stars/);
+    assert.throws(() => parseBodyTree(group([])), /needs at least two stars/);
     assert.equal(componentCount("planets", [{ kind: "PLANET", type: "rocky" }, { kind: "MOON", type: "rocky" }]), 1);
 });
 
@@ -240,53 +240,53 @@ test("ids are whole numbers an int4 column can hold", () => {
     for (const bad of [0, -1, 1.5, ID_MAX + 1, 1e12, "3", null]) assert.equal(isId(bad), false, String(bad));
 });
 
-test("checkPairZone keeps a pair inside what circles it, and that outside the pair", () => {
+test("checkGroupZone keeps a group inside what circles it, and that outside the group", () => {
     const a = { id: 1, kind: "STAR" as const, type: "black_hole", orbit: 0.01 };
     const b = { id: 2, kind: "STAR" as const, type: "blue_giant", orbit: 0.2 };
     const planet = { id: 3, kind: "PLANET" as const, type: "gas", orbit: 4.39 };
-    assert.doesNotThrow(() => checkPairZone("stars", [a, b, planet], 2));
+    assert.doesNotThrow(() => checkGroupZone("stars", [a, b, planet], 2));
     // A star moved out past the planet (KD81)
     const far = { ...b, orbit: 23.4 };
-    assert.throws(() => checkPairZone("stars", [a, far, planet], 2), { message: "A paired star must orbit closer than its first planet." });
+    assert.throws(() => checkGroupZone("stars", [a, far, planet], 2), { message: "A star in a group must orbit closer than the group's first planet." });
     // A planet moved in among the stars
-    assert.throws(() => checkPairZone("stars", [a, b, { ...planet, orbit: 0.1 }], 3), { message: "A planet must orbit further than its stars." });
+    assert.throws(() => checkGroupZone("stars", [a, b, { ...planet, orbit: 0.1 }], 3), { message: "A planet must orbit further than its stars." });
     // A belt counts from its band's inner edge; a station by its orbit
-    assert.throws(() => checkPairZone("stars", [a, b, { id: 4, kind: "BELT", type: "rocky", orbit: 0.5, width: 0.7 }], 4), { message: "A belt must orbit further than its stars." });
-    assert.throws(() => checkPairZone("stars", [a, far, { id: 5, kind: "STATION", type: "artificial", orbit: 3 }, planet], 2), { message: "A paired star must orbit closer than its first station." });
-    // An inner pair reaches its orbit plus its own farther star's
+    assert.throws(() => checkGroupZone("stars", [a, b, { id: 4, kind: "BELT", type: "rocky", orbit: 0.5, width: 0.7 }], 4), { message: "A belt must orbit further than its stars." });
+    assert.throws(() => checkGroupZone("stars", [a, far, { id: 5, kind: "STATION", type: "artificial", orbit: 3 }, planet], 2), { message: "A star in a group must orbit closer than the group's first station." });
+    // An inner group reaches its orbit plus its own farther star's
     const inner = { id: 6, kind: "BARYCENTER" as const, type: "stars", orbit: 3, children: [{ id: 7, kind: "STAR" as const, type: "orange", orbit: 1.5 }, { id: 8, kind: "STAR" as const, type: "orange", orbit: 1 }] };
-    assert.throws(() => checkPairZone("stars", [a, inner, planet], 6), { message: "A paired star must orbit closer than its first planet." });
-    // Round a pair of planets: moons and rings
+    assert.throws(() => checkGroupZone("stars", [a, inner, planet], 6), { message: "A star in a group must orbit closer than the group's first planet." });
+    // Round a group of planets: moons and rings
     const p1 = { id: 9, kind: "PLANET" as const, type: "rocky", orbit: 20000 };
     const p2 = { id: 10, kind: "PLANET" as const, type: "rocky", orbit: 30000 };
-    assert.throws(() => checkPairZone("planets", [p1, p2, { id: 11, kind: "MOON", type: "ice", orbit: 25000 }], 11), { message: "A moon must orbit further than its planets." });
-    assert.throws(() => checkPairZone("planets", [p1, p2, { id: 12, kind: "BELT", type: "ice", orbit: 40000, width: 30000 }], 12), { message: "A ring must orbit further than its planets." });
-    assert.throws(() => checkPairZone("planets", [p1, { ...p2, orbit: 90000 }, { id: 11, kind: "MOON", type: "ice", orbit: 50000 }], 10), { message: "A paired planet must orbit closer than its first moon." });
+    assert.throws(() => checkGroupZone("planets", [p1, p2, { id: 11, kind: "MOON", type: "ice", orbit: 25000 }], 11), { message: "A moon must orbit further than its planets." });
+    assert.throws(() => checkGroupZone("planets", [p1, p2, { id: 12, kind: "BELT", type: "ice", orbit: 40000, width: 30000 }], 12), { message: "A ring must orbit further than its planets." });
+    assert.throws(() => checkGroupZone("planets", [p1, { ...p2, orbit: 90000 }, { id: 11, kind: "MOON", type: "ice", orbit: 50000 }], 10), { message: "A planet in a group must orbit closer than the group's first moon." });
 });
 
-test("checkOneOfPairZone keeps what circles one of a pair within a third of the pair's distance", () => {
+test("checkOneOfGroupZone keeps what circles one of a group within a third of the group's distance", () => {
     const planet = { id: 3, kind: "PLANET" as const, type: "rocky", orbit: 2 };
     const a = { id: 1, kind: "STAR" as const, type: "blue_giant", orbit: 1, children: [planet] };
     const b = { id: 2, kind: "STAR" as const, type: "white", orbit: 8 };
-    assert.doesNotThrow(() => checkOneOfPairZone("stars", [a, b], 3));
-    // Rothvar: 71.7 AU round one star of a pair 9 AU apart
-    assert.throws(() => checkOneOfPairZone("stars", [{ ...a, children: [{ ...planet, orbit: 71.7 }] }, b], 3), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
+    assert.doesNotThrow(() => checkOneOfGroupZone("stars", [a, b], 3));
+    // Rothvar: 71.7 AU round one star of a group 9 AU apart
+    assert.throws(() => checkOneOfGroupZone("stars", [{ ...a, children: [{ ...planet, orbit: 71.7 }] }, b], 3), { message: "A planet circling one star of a group must orbit within a third of the distance between the group's stars." });
     // The stars moved closer than three times the planet's orbit
-    assert.throws(() => checkOneOfPairZone("stars", [a, { ...b, orbit: 4 }], 2), { message: "Paired stars must be at least three times as far apart as anything circling only one of them." });
+    assert.throws(() => checkOneOfGroupZone("stars", [a, { ...b, orbit: 4 }], 2), { message: "Stars in a group must be at least three times as far apart as anything circling only one of them." });
     // A belt counts to its band's outer edge
-    assert.throws(() => checkOneOfPairZone("stars", [{ ...a, children: [{ id: 4, kind: "BELT" as const, type: "rocky", orbit: 2.5, width: 1.2 }] }, b], 4), { message: "A belt circling one of a pair of stars must orbit within a third of the distance between them." });
-    // Round an inner pair, what circles both of its stars counts; its own stars don't
+    assert.throws(() => checkOneOfGroupZone("stars", [{ ...a, children: [{ id: 4, kind: "BELT" as const, type: "rocky", orbit: 2.5, width: 1.2 }] }, b], 4), { message: "A belt circling one star of a group must orbit within a third of the distance between the group's stars." });
+    // Round an inner group, what circles both of its stars counts; its own stars don't
     const inner = { id: 5, kind: "BARYCENTER" as const, type: "stars", orbit: 1, children: [{ id: 6, kind: "STAR" as const, type: "orange", orbit: 0.1 }, { id: 7, kind: "STAR" as const, type: "orange", orbit: 0.1 }, { ...planet, orbit: 4 }] };
-    assert.throws(() => checkOneOfPairZone("stars", [inner, b], 3), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
-    assert.doesNotThrow(() => checkOneOfPairZone("stars", [{ ...inner, children: inner.children.slice(0, 2) }, b]));
-    // Round one planet of a pair: moons and rings, in km
+    assert.throws(() => checkOneOfGroupZone("stars", [inner, b], 3), { message: "A planet circling one star of a group must orbit within a third of the distance between the group's stars." });
+    assert.doesNotThrow(() => checkOneOfGroupZone("stars", [{ ...inner, children: inner.children.slice(0, 2) }, b]));
+    // Round one planet of a group: moons and rings, in km
     const moon = { id: 13, kind: "MOON" as const, type: "rocky", orbit: 20000 };
     const p1 = { id: 11, kind: "PLANET" as const, type: "rocky", orbit: 30000, children: [moon] };
     const p2 = { id: 12, kind: "PLANET" as const, type: "rocky", orbit: 60000 };
-    assert.doesNotThrow(() => checkOneOfPairZone("planets", [p1, p2], 13));
-    assert.throws(() => checkOneOfPairZone("planets", [{ ...p1, children: [{ ...moon, orbit: 40000 }] }, p2], 13), { message: "A moon circling one of a pair of planets must orbit within a third of the distance between them." });
-    assert.throws(() => checkOneOfPairZone("planets", [p1, { ...p2, orbit: 20000 }], 12), { message: "Paired planets must be at least three times as far apart as anything circling only one of them." });
-    assert.throws(() => checkOneOfPairZone("planets", [{ ...p1, children: [{ id: 14, kind: "BELT" as const, type: "ice", orbit: 25000, width: 12000 }] }, p2], 14), { message: "A ring circling one of a pair of planets must orbit within a third of the distance between them." });
+    assert.doesNotThrow(() => checkOneOfGroupZone("planets", [p1, p2], 13));
+    assert.throws(() => checkOneOfGroupZone("planets", [{ ...p1, children: [{ ...moon, orbit: 40000 }] }, p2], 13), { message: "A moon circling one planet of a group must orbit within a third of the distance between the group's planets." });
+    assert.throws(() => checkOneOfGroupZone("planets", [p1, { ...p2, orbit: 20000 }], 12), { message: "Planets in a group must be at least three times as far apart as anything circling only one of them." });
+    assert.throws(() => checkOneOfGroupZone("planets", [{ ...p1, children: [{ id: 14, kind: "BELT" as const, type: "ice", orbit: 25000, width: 12000 }] }, p2], 14), { message: "A ring circling one planet of a group must orbit within a third of the distance between the group's planets." });
 });
 
 test("parseBodyTree refuses a new system whose planet circles one star too far out", () => {
@@ -295,10 +295,10 @@ test("parseBodyTree refuses a new system whose planet circles one star too far o
         { kind: "STAR", type: "red_dwarf", name: "Ab", orbit: 8 },
     ] }];
     assert.doesNotThrow(() => parseBodyTree(tree(2), "Zone"));
-    assert.throws(() => parseBodyTree(tree(71.7), "Zone"), { message: "A planet circling one of a pair of stars must orbit within a third of the distance between them." });
+    assert.throws(() => parseBodyTree(tree(71.7), "Zone"), { message: "A planet circling one star of a group must orbit within a third of the distance between the group's stars." });
 });
 
-test("parseBodyTree refuses a new system whose planet orbits among its pair of stars", () => {
+test("parseBodyTree refuses a new system whose planet orbits among its group of stars", () => {
     const tree = (planetOrbit: number) => [{ kind: "BARYCENTER", type: "stars", children: [
         { kind: "STAR", type: "orange", name: "Aa", orbit: 0.5 },
         { kind: "STAR", type: "red_dwarf", name: "Ab", orbit: 1 },
@@ -321,4 +321,18 @@ test("a wiki error sent with HTTP 200 is a failure, not an empty page", async (t
     for (const ask of [fetchPageIntro, fetchFileUrl, fetchLinksHere]) {
         await assert.rejects(ask("Barbona"), (e: Error) => e instanceof WikiFetchError && /Too many requests/.test(e.message));
     }
+});
+
+test("a group may have three or more members, each judged by its nearest neighbour", () => {
+    const star = (orbit: number, children: unknown[] = []) => ({ kind: "STAR", type: "orange", orbit, children });
+    const tree = (...stars: unknown[]) => [{ kind: "BARYCENTER", type: "stars", children: stars }];
+    const circling = (orbit: number) => [{ ...planet, orbit }];
+    // The planet's star is 9 from the second and 4 from the third
+    assert.doesNotThrow(() => parseBodyTree(tree(star(1, circling(1.3)), star(8), star(3))));
+    assert.throws(() => parseBodyTree(tree(star(1, circling(2)), star(8), star(3))), /circling one star of a group/);
+    // Round the farther star, only its own neighbours count
+    assert.doesNotThrow(() => parseBodyTree(tree(star(1), star(8, circling(2.9)), star(3))));
+    // A third star added too close in is refused as the star's fault
+    const at = (id: number, orbit: number, children?: unknown[]) => ({ id, kind: "STAR" as const, type: "orange", orbit, children: children as never });
+    assert.throws(() => checkOneOfGroupZone("stars", [at(1, 1, [{ id: 9, kind: "PLANET", type: "rocky", orbit: 2 }]), at(2, 8), at(3, 3)], 3), /Stars in a group must be at least three times/);
 });

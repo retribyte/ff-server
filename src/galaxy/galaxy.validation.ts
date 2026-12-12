@@ -45,7 +45,7 @@ export interface Orbiter {
 const PARENTS: Record<string, (string | null)[]> = {
     STAR: [null, "STAR", "BARYCENTER:stars"],
     "BARYCENTER:stars": [null, "STAR", "BARYCENTER:stars"],
-    // A pair of planets takes a planet's slot
+    // A group of planets takes a planet's slot
     "BARYCENTER:planets": ["STAR", "BARYCENTER:stars"],
     PLANET: ["STAR", "BARYCENTER:stars", "BARYCENTER:planets"],
     MOON: ["PLANET", "BARYCENTER:planets"],
@@ -53,7 +53,7 @@ const PARENTS: Record<string, (string | null)[]> = {
     BELT: ["STAR", "PLANET", "MOON", "BARYCENTER:stars", "BARYCENTER:planets"],
 };
 const key = (b: Orbiter) => (b.kind === "BARYCENTER" ? `BARYCENTER:${b.type}` : b.kind);
-const LABELS: Record<string, string> = { "BARYCENTER:stars": "a pair of stars", "BARYCENTER:planets": "a pair of planets" };
+const LABELS: Record<string, string> = { "BARYCENTER:stars": "a group of stars", "BARYCENTER:planets": "a group of planets" };
 const label = (k: string) => LABELS[k] ?? `a ${k.toLowerCase()}`;
 
 export function canOrbit(body: Orbiter, parent: Orbiter | null): boolean {
@@ -273,7 +273,7 @@ export function parseBody(body: unknown, partial = false, kind?: MapBodyKind, cu
     checkBeltWidth(out.width, out.orbit);
     if (!partial || o.ordinal !== undefined) {
         if (o.ordinal === null || o.ordinal === undefined) out.ordinal = null;
-        else if (kind !== "PLANET" && !(barycenter && type === "planets")) throw new GalaxyInputError("Only a planet (or a pair of planets) has an ordinal");
+        else if (kind !== "PLANET" && !(barycenter && type === "planets")) throw new GalaxyInputError("Only a planet (or a group of planets) has an ordinal");
         else if (!Number.isInteger(o.ordinal) || (o.ordinal as number) < 1 || (o.ordinal as number) > ORDINAL_MAX) throw new GalaxyInputError(`ordinal must be a whole number from 1 to ${ORDINAL_MAX}`);
         else out.ordinal = o.ordinal as number;
     }
@@ -298,14 +298,14 @@ export function parseBody(body: unknown, partial = false, kind?: MapBodyKind, cu
 export function checkPlacement(body: Orbiter & { orbit: number | null; ordinal?: number | null }, parent: Orbiter | null) {
     if (!canOrbit(body, parent)) throw new GalaxyInputError(orbitRule(body, parent));
     if (!parent && body.orbit !== null) throw new GalaxyInputError("The system's primary has no orbit");
-    if (parent && body.orbit === null) throw new GalaxyInputError(`A ${body.kind === "STAR" ? "star" : "pair"} that orbits something needs an orbit`);
-    if (body.ordinal && parent && key(parent) === "BARYCENTER:planets") throw new GalaxyInputError("One of a pair of planets has no ordinal: the pair takes the planet number");
+    if (parent && body.orbit === null) throw new GalaxyInputError(`A ${body.kind === "STAR" ? "star" : "group"} that orbits something needs an orbit`);
+    if (body.ordinal && parent && key(parent) === "BARYCENTER:planets") throw new GalaxyInputError("A planet in a group has no ordinal: the group takes the planet number");
 }
 
 /** Relative to rock. Copy of ff-site's `COMPOSITIONS` densities (data.ts): keep in step. */
 export const DENSITY: Record<string, number> = { rocky: 1, ocean: 0.9, gaia: 1, forest: 1, desert: 1, ice: 0.35, hell: 1.1, gas: 0.24, artificial: 1 };
 
-/** km; null when no limit applies (a planet pair has no radius). Stations ignore the Roche limit. Same rule as ff-site's `satelliteRange`. */
+/** km; null when no limit applies (a planet group has no radius). Stations ignore the Roche limit. Same rule as ff-site's `satelliteRange`. */
 export function innerLimitKm(body: { kind: MapBodyKind; type: string }, parent: { kind: MapBodyKind; type: string; radiusKm: number | null } | null): number | null {
     if (parent?.kind !== "PLANET" || !parent.radiusKm) return null;
     if (body.kind === "MOON") return 1.26 * parent.radiusKm * Math.cbrt((DENSITY[parent.type] ?? 1) / (DENSITY[body.type] ?? 1));
@@ -337,17 +337,17 @@ export function parseBodyTree(value: unknown, placeName: string | null = null): 
         const children = o.children === undefined ? [] : o.children;
         if (!Array.isArray(children)) throw new GalaxyInputError("children must be a list of bodies");
         const tree = { ...body, children: children.map((child) => walk(child, body)) };
-        if (body.kind === "BARYCENTER" && componentCount(body.type, tree.children) !== 2) {
-            throw new GalaxyInputError(`A pair of ${body.type} needs its two ${body.type} under children`);
+        if (body.kind === "BARYCENTER" && componentCount(body.type, tree.children) < 2) {
+            throw new GalaxyInputError(`A group of ${body.type} needs at least two ${body.type} under children`);
         }
-        if (body.kind === "BARYCENTER") checkPairZone(body.type, tree.children);
-        if (body.kind === "BARYCENTER") checkOneOfPairZone(body.type, tree.children);
+        if (body.kind === "BARYCENTER") checkGroupZone(body.type, tree.children);
+        if (body.kind === "BARYCENTER") checkOneOfGroupZone(body.type, tree.children);
         return tree;
     };
     return walk(value[0], null);
 }
 
-/** `children` matter only for an inner pair. */
+/** `children` matter only for an inner group. */
 export interface ZoneNode {
     id?: number;
     kind: MapBodyKind;
@@ -364,45 +364,54 @@ function memberReach(m: ZoneNode): number {
     return (m.orbit ?? 0) + own;
 }
 
-function zoneNoun(b: ZoneNode, pairType: string): string {
+const memberNoun = (type: string) => (type === "stars" ? "star" : "planet");
+
+function zoneNoun(b: ZoneNode, groupType: string): string {
     if (b.kind === "BARYCENTER" || b.kind === "PLANET") return "planet";
-    if (b.kind === "BELT") return pairType === "planets" ? "ring" : "belt";
+    if (b.kind === "BELT") return groupType === "planets" ? "ring" : "belt";
     return b.kind.toLowerCase();
 }
 
 /**
- * A barycenter's pair orbits inside everything else around it. `changedId` picks which refusal to give.
- * Same rule as ff-site's `pairZoneLimits`: keep in step.
+ * A barycenter's group orbits inside everything else around it. `changedId` picks which refusal to give.
+ * Same rule as ff-site's `groupZoneLimits`: keep in step.
  */
-export function checkPairZone(pairType: string, children: ZoneNode[], changedId?: number) {
-    const members = children.filter((c) => isMember(pairType, c));
-    const others = children.filter((c) => !isMember(pairType, c) && c.orbit !== null);
+export function checkGroupZone(groupType: string, children: ZoneNode[], changedId?: number) {
+    const members = children.filter((c) => isMember(groupType, c));
+    const others = children.filter((c) => !isMember(groupType, c) && c.orbit !== null);
     if (!members.length || !others.length) return;
     const zone = Math.max(...members.map(memberReach));
     const inner = (o: ZoneNode) => o.orbit! - (o.kind === "BELT" ? (o.width ?? 0) / 2 : 0);
     const first = others.reduce((a, o) => (inner(o) < inner(a) ? o : a));
     if (inner(first) > zone) return;
-    const paired = pairType === "stars" ? "star" : "planet";
-    if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError(`A paired ${paired} must orbit closer than its first ${zoneNoun(first, pairType)}.`);
+    const paired = memberNoun(groupType);
+    if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError(`A ${paired} in a group must orbit closer than the group's first ${zoneNoun(first, groupType)}.`);
     const moved = others.find((o) => o.id === changedId && inner(o) <= zone) ?? first;
-    throw new GalaxyInputError(`A ${zoneNoun(moved, pairType)} must orbit further than its ${pairType}.`);
+    throw new GalaxyInputError(`A ${zoneNoun(moved, groupType)} must orbit further than its ${groupType}.`);
 }
 
-/** Anything circling only one of a pair stays within this share of the distance between the two. */
-export const ONE_OF_PAIR_SHARE = 1 / 3;
+/** Anything circling only one member of a group stays within this share of that member's distance to the nearest other. */
+export const ONE_OF_GROUP_SHARE = 1 / 3;
 
-/** Same rule as ff-site's `pairZoneLimits`: keep in step. `changedId` picks which refusal to give. */
-export function checkOneOfPairZone(pairType: string, children: ZoneNode[], changedId?: number) {
-    const members = children.filter((c) => isMember(pairType, c));
-    if (members.length !== 2) return;
-    const limit = members.reduce((sum, m) => sum + (m.orbit ?? 0), 0) * ONE_OF_PAIR_SHARE;
+/**
+ * Two members count as their orbits' sum apart, as if on opposite sides of the barycenter.
+ * Same rule as ff-site's `groupZoneLimits`: keep in step. `changedId` picks which refusal to give.
+ */
+export function checkOneOfGroupZone(groupType: string, children: ZoneNode[], changedId?: number) {
+    const members = children.filter((c) => isMember(groupType, c));
+    if (members.length < 2) return;
     const outer = (o: ZoneNode) => o.orbit! + (o.kind === "BELT" ? (o.width ?? 0) / 2 : 0);
-    const circling = members.flatMap((m) => (m.children ?? []).filter((k) => k.orbit !== null && !(m.kind === "BARYCENTER" && isMember(m.type, k))));
-    const far = circling.filter((k) => outer(k) > limit + 1e-9);
+    const far = members.flatMap((m) => {
+        const nearest = Math.min(...members.filter((o) => o !== m).map((o) => (m.orbit ?? 0) + (o.orbit ?? 0)));
+        return (m.children ?? []).filter((k) => k.orbit !== null && !(m.kind === "BARYCENTER" && isMember(m.type, k)) && outer(k) > nearest * ONE_OF_GROUP_SHARE + 1e-9);
+    });
     if (!far.length) return;
-    if (changedId !== undefined && members.some((m) => m.id === changedId)) throw new GalaxyInputError(`Paired ${pairType} must be at least three times as far apart as anything circling only one of them.`);
+    const noun = memberNoun(groupType);
+    if (changedId !== undefined && members.some((m) => m.id === changedId)) {
+        throw new GalaxyInputError(`${noun === "star" ? "Stars" : "Planets"} in a group must be at least three times as far apart as anything circling only one of them.`);
+    }
     const moved = far.find((k) => k.id === changedId) ?? far[0];
-    throw new GalaxyInputError(`A ${zoneNoun(moved, pairType)} circling one of a pair of ${pairType} must orbit within a third of the distance between them.`);
+    throw new GalaxyInputError(`A ${zoneNoun(moved, groupType)} circling one ${noun} of a group must orbit within a third of the distance between the group's ${groupType}.`);
 }
 
 export function componentCount(type: string, children: Orbiter[]): number {
@@ -414,7 +423,7 @@ export function checkBeltWidth(width: number | null | undefined, orbit: number |
 }
 
 export function orbitRule(body: Orbiter, parent: Orbiter | null = null): string {
-    if (!parent && !mayBePrimary(body)) return `A system's primary is a star or a pair of stars, not ${label(key(body))}`;
+    if (!parent && !mayBePrimary(body)) return `A system's primary is a star or a group of stars, not ${label(key(body))}`;
     const parents = (PARENTS[key(body)] ?? []).filter((k): k is string => k !== null).map(label);
     const what = label(key(body));
     return `${what[0].toUpperCase()}${what.slice(1)} orbits ${parents.length > 1 ? `${parents.slice(0, -1).join(", ")} or ${parents.at(-1)}` : parents[0]}`;

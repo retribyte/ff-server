@@ -1730,9 +1730,9 @@ const spec = {
                 summary: "Add a system or a landmark (members)",
                 description:
                     "Body `{kind, name, x, y, z?, region?, category?, description?, slug?, bodies?}`. A SYSTEM sends `bodies: [primary]` with what orbits " +
-                    "it nested under `children`. The primary is a STAR, or a BARYCENTER of `type` stars (the point a pair of stars orbits, with both stars among its children). " +
-                    "A star may orbit a star (a companion) or a pair of stars; a planet orbits a star or either kind of barycenter (a `planets` BARYCENTER takes a planet's slot and its " +
-                    "PLANET children are the pair); a moon orbits a planet or a pair of planets; a station or belt orbits any of them. Only the primary has no `orbit`. Its `name` may be null " +
+                    "it nested under `children`. The primary is a STAR, or a BARYCENTER of `type` stars (the point a group of two or more stars orbits, with those stars among its children). " +
+                    "A star may orbit a star (a companion) or a group of stars; a planet orbits a star or either kind of barycenter (a `planets` BARYCENTER takes a planet's slot and its " +
+                    "PLANET children are the group); a moon orbits a planet or a group of planets; a station or belt orbits any of them. Only the primary has no `orbit`. Its `name` may be null " +
                     "(a planet added before its star is named). A LANDMARK needs a name and takes a `category` (landmark, station, cluster, nebula; a black hole " +
                     "is a system whose star is a black_hole). Star `type`: red_dwarf, orange, sunlike, white, blue_giant, red_giant, neutron, black_hole. Other bodies' `type`: rocky, " +
                     "ocean, gaia, forest, desert, ice, hell, gas, artificial. The slug comes from the name unless sent, and is the wiki's slug for the same thing. " +
@@ -1782,7 +1782,7 @@ const spec = {
                     "`ordinal` (planets, 1 to 99) says \"this is planet N of its star\" when the planets inside its orbit are not on the map. " +
                     "`builtYear` (a GUY year) and `iteration` (1 to 99) are a station's, entered by hand; they make its designation (Sol-3.3016-02). " +
                     "A star or system name has at least two characters, and no other body may be named like a designation of its system (Sol-3, Sol-V): it is left unnamed instead. " +
-                    "A BARYCENTER cannot be added here: make a pair with POST /galaxy/bodies/{id}/pair.",
+                    "A BARYCENTER cannot be added here: make a group with POST /galaxy/bodies/{id}/group.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "name", "parentId"] } } } },
@@ -1803,25 +1803,25 @@ const spec = {
                 tags: ["Galaxy"],
                 summary: "Remove a body and everything orbiting it (its system's creator, or an admin)",
                 description:
-                    "Removing one of a pair dissolves the pair: the other takes the barycenter's place (its parent, orbit and planet number), and what orbited the pair, " +
+                    "Removing one of a group of two dissolves the group: the other takes the barycenter's place (its parent, orbit and planet number), and what orbited the group, " +
                     "and any travelogue tag on it, moves to the survivor.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 responses: { "204": { description: "Deleted" }, "400": { description: "It is the system's primary" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" } },
             },
         },
-        "/galaxy/bodies/{id}/pair": {
+        "/galaxy/bodies/{id}/group": {
             post: {
                 tags: ["Galaxy"],
-                summary: "Make a star or planet one of a co-equal pair (its system's creator, or an admin)",
+                summary: "Make a star or planet part of a co-equal group of two (its system's creator, or an admin)",
                 description:
                     "Body `{orbit, companion, circumbinary?}`. A BARYCENTER takes the body's place (its parent, orbit and planet number); the body orbits it at `orbit` " +
                     "and `companion` (a body of the same kind, with its own `orbit`) joins it, both in AU for stars and km for planets. With `circumbinary: true`, what orbited the body " +
-                    "and may orbit the pair (a star's planets, pairs of planets, belts and stations; a planet's moons, rings and stations) moves to the barycenter.",
+                    "and may orbit the group (a star's planets, groups of planets, belts and stations; a planet's moons, rings and stations) moves to the barycenter. Add further members with POST /galaxy/places/{id}/bodies, the barycenter as `parentId`.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["orbit", "companion"] } } } },
-                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body, or already one of a pair" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" }, "409": { description: "Slug taken" } },
+                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body, or already part of a group" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" }, "409": { description: "Slug taken" } },
             },
         },
         "/galaxy/places/{id}/travelogue": {

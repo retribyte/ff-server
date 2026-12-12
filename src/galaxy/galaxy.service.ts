@@ -15,8 +15,8 @@ import {
     innerLimitKm,
     isId,
     checkClearance,
-    checkOneOfPairZone,
-    checkPairZone,
+    checkOneOfGroupZone,
+    checkGroupZone,
     checkPlacement,
     parseBody,
     parseBodyTree,
@@ -68,7 +68,7 @@ async function assertPlaceNameFree(tx: Tx, name: string | null | undefined, exce
         where: { name: same, ...(exceptId !== undefined && { NOT: { placeId: exceptId, parentId: null } }) },
         select: { name: true, kind: true },
     });
-    if (body) throw new GalaxyConflictError(`A ${body.kind === "BARYCENTER" ? "pair" : body.kind.toLowerCase()} named '${body.name}' already exists: names cannot repeat`);
+    if (body) throw new GalaxyConflictError(`A ${body.kind === "BARYCENTER" ? "group" : body.kind.toLowerCase()} named '${body.name}' already exists: names cannot repeat`);
 }
 
 async function assertBodySlugFree(tx: Tx, slug: string | null | undefined, exceptId?: number) {
@@ -204,7 +204,7 @@ async function updatePlace(id: number, body: unknown) {
         if (fields.slug !== undefined) await assertPlaceSlugFree(tx, fields.slug, id);
         await tx.mapPlace.update({ where: { id }, data: fields });
         if (!place.name && fields.name) {
-            // An unnamed pair already goes by the system's name
+            // An unnamed group already goes by the system's name
             const star = await tx.mapBody.findFirst({ where: { placeId: id, parentId: null, kind: "STAR", name: null } });
             if (star) {
                 const slug = slugFor(fields.name, null);
@@ -225,7 +225,7 @@ async function createBody(placeId: number, body: unknown) {
     const fields = parseBody(body) as BodyInput;
     const parentId = (body as { parentId?: unknown }).parentId ?? null;
     if (parentId !== null && !isId(parentId)) throw new GalaxyInputError("parentId must be a body's id");
-    if (fields.kind === "BARYCENTER") throw new GalaxyInputError("A pair is made from one of its stars or planets: POST /galaxy/bodies/:id/pair");
+    if (fields.kind === "BARYCENTER") throw new GalaxyInputError("A group is made from one of its stars or planets: POST /galaxy/bodies/:id/group");
     return await prisma.$transaction(async (tx) => {
         await lockPlace(tx, placeId);
         const place = await tx.mapPlace.findUniqueOrThrow({ where: { id: placeId }, select: { kind: true } });
@@ -247,29 +247,29 @@ async function createBody(placeId: number, body: unknown) {
 
 async function zoneChildren(tx: Prisma.TransactionClient, barycenterId: number): Promise<ZoneNode[]> {
     const kids: ZoneNode[] = await tx.mapBody.findMany({ where: { parentId: barycenterId }, select: { id: true, kind: true, type: true, orbit: true, width: true } });
-    // A member's own children are what circles only that one of the pair
+    // A member's own children are what circles only that one of the group
     for (const k of kids) if (k.kind === "BARYCENTER" || k.kind === "STAR" || k.kind === "PLANET") k.children = await zoneChildren(tx, k.id!);
     return kids;
 }
 
-/** Also checks the outer pair, whose reach changes with an inner pair. Run inside the write's transaction so a refusal rolls it back. */
+/** Also checks the outer group, whose reach changes with an inner group. Run inside the write's transaction so a refusal rolls it back. */
 async function checkZonesAround(tx: Prisma.TransactionClient, bodyId: number) {
-    await checkOneOfPairZonesAbove(tx, bodyId);
+    await checkOneOfGroupZonesAbove(tx, bodyId);
     let changed = await tx.mapBody.findUniqueOrThrow({ where: { id: bodyId }, select: { id: true, parentId: true } });
     while (changed.parentId !== null) {
         const parent = await tx.mapBody.findUniqueOrThrow({ where: { id: changed.parentId }, select: { id: true, kind: true, type: true, parentId: true } });
         if (parent.kind !== "BARYCENTER") return;
-        checkPairZone(parent.type, await zoneChildren(tx, parent.id), changed.id);
+        checkGroupZone(parent.type, await zoneChildren(tx, parent.id), changed.id);
         changed = parent;
     }
 }
 
-/** A body's orbit can break the one-of-a-pair zone of any pair above it, not just its parent's. */
-async function checkOneOfPairZonesAbove(tx: Prisma.TransactionClient, bodyId: number) {
+/** A body's orbit can break the one-of-a-group zone of any group above it, not just its parent's. */
+async function checkOneOfGroupZonesAbove(tx: Prisma.TransactionClient, bodyId: number) {
     let up = (await tx.mapBody.findUniqueOrThrow({ where: { id: bodyId }, select: { parentId: true } })).parentId;
     while (up !== null) {
         const parent = await tx.mapBody.findUniqueOrThrow({ where: { id: up }, select: { id: true, kind: true, type: true, parentId: true } });
-        if (parent.kind === "BARYCENTER") checkOneOfPairZone(parent.type, await zoneChildren(tx, parent.id), bodyId);
+        if (parent.kind === "BARYCENTER") checkOneOfGroupZone(parent.type, await zoneChildren(tx, parent.id), bodyId);
         up = parent.parentId;
     }
 }
@@ -311,20 +311,20 @@ async function updateBody(id: number, body: unknown) {
 }
 
 /** A barycenter takes the body's place in the tree. `circumbinary`: what orbited the body moves to the barycenter. */
-async function pairBody(id: number, body: unknown) {
+async function groupBody(id: number, body: unknown) {
     const o = (typeof body === "object" && body !== null && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
     const placeId = await prisma.$transaction(async (tx) => {
         await lockPlaceOf(tx, id);
         const current = await tx.mapBody.findUniqueOrThrow({ where: { id }, include: { parent: { select: { kind: true, type: true } } } });
-        if (current.kind !== "STAR" && current.kind !== "PLANET") throw new GalaxyInputError("Only a star or a planet can be one of a pair");
+        if (current.kind !== "STAR" && current.kind !== "PLANET") throw new GalaxyInputError("Only a star or a planet can be part of a group");
         if (current.parent?.kind === "BARYCENTER" && current.parent.type === (current.kind === "STAR" ? "stars" : "planets")) {
-            throw new GalaxyInputError("That body is already one of a pair");
+            throw new GalaxyInputError("That body is already part of a group");
         }
-        if (typeof o.orbit !== "number" || !Number.isFinite(o.orbit) || o.orbit <= 0 || o.orbit > 1e9) throw new GalaxyInputError("Send orbit: the body's distance from the pair's barycenter");
+        if (typeof o.orbit !== "number" || !Number.isFinite(o.orbit) || o.orbit <= 0 || o.orbit > 1e9) throw new GalaxyInputError("Send orbit: the body's distance from the group's barycenter");
         const companion = parseBody(o.companion) as BodyInput;
         if (companion.kind !== current.kind) throw new GalaxyInputError(`The companion must be a ${current.kind.toLowerCase()} too`);
         if (companion.orbit === null) throw new GalaxyInputError("The companion needs an orbit round the barycenter");
-        if (companion.ordinal) throw new GalaxyInputError("One of a pair of planets has no ordinal: the pair takes the planet number");
+        if (companion.ordinal) throw new GalaxyInputError("A planet in a group has no ordinal: the group takes the planet number");
         if ((await tx.mapBody.count({ where: { placeId: current.placeId } })) + 2 > BODIES_PER_PLACE) throw new GalaxyInputError(`A system has at most ${BODIES_PER_PLACE} bodies`);
         const stemBefore = await stemOf(tx, current.placeId);
         checkNotDesignation(companion.name, stemBefore, companion.kind);
@@ -342,8 +342,8 @@ async function pairBody(id: number, body: unknown) {
             await tx.mapBody.updateMany({ where: { parentId: id, OR: moving }, data: { parentId: barycenter.id } });
         }
         const zone = await zoneChildren(tx, barycenter.id);
-        checkPairZone(type, zone);
-        checkOneOfPairZone(type, zone, id);
+        checkGroupZone(type, zone);
+        checkOneOfGroupZone(type, zone, id);
         await checkZonesAround(tx, barycenter.id);
         // An unnamed barycenter in the primary's place changes the stem
         await checkStemChange(tx, current.placeId, stemBefore);
@@ -352,7 +352,7 @@ async function pairBody(id: number, body: unknown) {
     return (await getPlaceById(placeId))!;
 }
 
-/** Deleting one of a pair dissolves it: the survivor takes the barycenter's place, children and tags. Nothing moved is re-checked against the survivor's size. */
+/** Deleting all but one of a group dissolves it: the survivor takes the barycenter's place, children and tags. Nothing moved is re-checked against the survivor's size. */
 async function deleteBody(id: number): Promise<void> {
     await prisma.$transaction(async (tx) => {
         await lockPlaceOf(tx, id);
@@ -360,19 +360,19 @@ async function deleteBody(id: number): Promise<void> {
         if (body.parentId === null) throw new GalaxyInputError("A system keeps its primary: delete the system instead");
         const stemBefore = await stemOf(tx, body.placeId);
         await tx.mapBody.delete({ where: { id } });
-        const pair = await tx.mapBody.findUnique({ where: { id: body.parentId }, include: { children: { select: { id: true, kind: true, type: true } } } });
-        if (pair?.kind !== "BARYCENTER" || componentCount(pair.type, pair.children) !== 1) return;
-        const survivor = pair.children.find((c) => componentCount(pair.type, [c]) === 1)!;
-        await tx.mapBody.updateMany({ where: { parentId: pair.id, id: { not: survivor.id } }, data: { parentId: survivor.id } });
-        // An episode tagged on both the pair and the survivor would show twice
+        const group = await tx.mapBody.findUnique({ where: { id: body.parentId }, include: { children: { select: { id: true, kind: true, type: true } } } });
+        if (group?.kind !== "BARYCENTER" || componentCount(group.type, group.children) !== 1) return;
+        const survivor = group.children.find((c) => componentCount(group.type, [c]) === 1)!;
+        await tx.mapBody.updateMany({ where: { parentId: group.id, id: { not: survivor.id } }, data: { parentId: survivor.id } });
+        // An episode tagged on both the group and the survivor would show twice
         const kept = await tx.travelogueTag.findMany({ where: { bodyId: survivor.id }, select: { episodeSlug: true } });
-        await tx.travelogueTag.deleteMany({ where: { bodyId: pair.id, episodeSlug: { in: kept.map((tag) => tag.episodeSlug) } } });
-        await tx.travelogueTag.updateMany({ where: { bodyId: pair.id }, data: { bodyId: survivor.id } });
+        await tx.travelogueTag.deleteMany({ where: { bodyId: group.id, episodeSlug: { in: kept.map((tag) => tag.episodeSlug) } } });
+        await tx.travelogueTag.updateMany({ where: { bodyId: group.id }, data: { bodyId: survivor.id } });
         await tx.mapBody.update({
             where: { id: survivor.id },
-            data: { parentId: pair.parentId, orbit: pair.orbit, ...(survivor.kind === "PLANET" && { ordinal: pair.ordinal }) },
+            data: { parentId: group.parentId, orbit: group.orbit, ...(survivor.kind === "PLANET" && { ordinal: group.ordinal }) },
         });
-        await tx.mapBody.delete({ where: { id: pair.id } });
+        await tx.mapBody.delete({ where: { id: group.id } });
         await checkStemChange(tx, body.placeId, stemBefore);
     });
 }
@@ -420,7 +420,7 @@ export default {
     deletePlace,
     createBody,
     updateBody,
-    pairBody,
+    groupBody,
     deleteBody,
     createTravelogueTag,
     getTravelogueTag,
