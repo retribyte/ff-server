@@ -17,6 +17,8 @@ export const IMPORT_PATHS = new Set([
     "/api/admin/episode-import/preview",
     // The portrait creator's settings (races, curation) come to a few hundred KB
     "/api/admin/portrait/settings",
+    // A new system arrives with all its bodies, up to 1000
+    "/api/galaxy/places",
 ]);
 // PUT /api/stories/:slug/import (revision) carries a whole story too, and so
 // does POST /api/stories/:slug/voices/carry (the revision draft, pre-filled)
