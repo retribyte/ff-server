@@ -9,7 +9,7 @@
  * separate future decision.
  */
 import { prisma } from "../../src/db.js";
-import { fetchWholeBucket, WikiBucket } from "../../src/wiki/wiki.client.js";
+import { fetchFileUrl, fetchLinksHere, fetchPageIntro, fetchWholeBucket, MAP_BUCKETS, WikiBucket, WikiFetchError } from "../../src/wiki/wiki.client.js";
 import { sanitizeRow, upsertCacheEntry } from "../../src/wiki/wiki.service.js";
 
 
@@ -29,7 +29,25 @@ const BUCKETS: { bucket: WikiBucket; getDbSlugs: () => Promise<string[]> }[] = [
         bucket: "items",
         getDbSlugs: async () => (await prisma.item.findMany({ select: { slug: true } })).map((r) => r.slug),
     },
+    // Cache-only buckets: check the already-cached slugs for deleted pages
+    ...MAP_BUCKETS.map((bucket) => ({
+        bucket,
+        getDbSlugs: async () => (await prisma.wikiCache.findMany({ where: { bucket }, select: { slug: true } })).map((r) => r.slug),
+    })),
 ];
+const isMapBucket = (bucket: WikiBucket) => (MAP_BUCKETS as readonly string[]).includes(bucket);
+
+/** On WikiFetchError, falls back to the cached `field` with a warning. */
+async function orCached(bucket: WikiBucket, slug: string, field: string, fetch: () => Promise<unknown>): Promise<unknown> {
+    try {
+        return await fetch();
+    } catch (error) {
+        if (!(error instanceof WikiFetchError)) throw error;
+        const cached = await prisma.wikiCache.findUnique({ where: { bucket_slug: { bucket, slug } }, select: { data: true } });
+        console.warn(`  ${bucket}/${slug}: ${field} not refreshed (${error.message}); keeping the cached value`);
+        return (cached?.data as Record<string, unknown> | null)?.[field] ?? null;
+    }
+}
 
 async function refreshBucket({ bucket, getDbSlugs }: (typeof BUCKETS)[number]) {
     console.log(`\n=== ${bucket} ===`);
@@ -45,6 +63,14 @@ async function refreshBucket({ bucket, getDbSlugs }: (typeof BUCKETS)[number]) {
             continue;
         }
         wikiSlugs.add(slug);
+        // A failed request keeps the cached value, so a slow page never stops the run
+        if (isMapBucket(bucket)) {
+            const pageName = row.page_name;
+            const image = row.image;
+            row.intro = await orCached(bucket, slug, "intro", () => (typeof pageName === "string" ? fetchPageIntro(pageName) : Promise.resolve(null)));
+            row.image_url = await orCached(bucket, slug, "image_url", () => (typeof image === "string" && image ? fetchFileUrl(image) : Promise.resolve(null)));
+            row.links_here = await orCached(bucket, slug, "links_here", () => (typeof pageName === "string" ? fetchLinksHere(pageName) : Promise.resolve(null)));
+        }
         await upsertCacheEntry(bucket, slug, sanitizeRow(row));
         positives++;
     }

@@ -53,9 +53,9 @@ enum StoryFormat {
 }
 
 model User {
-  id                 Int          @id @unique @default(autoincrement())
-  username           String       @unique
-  email              String?      @unique
+  id                 Int             @id @unique @default(autoincrement())
+  username           String          @unique
+  email              String?         @unique
   password           String // hashed using bcrypt?
   role               UserRole
   icon               String? // Resolved booru image URL; if null, use identicon?
@@ -64,17 +64,19 @@ model User {
   bio                String?
   wikiUser           String?
   passwordChangedAt  DateTime? // Tokens issued before this are rejected
-  mustChangePassword Boolean      @default(false) // Seeded/reset accounts pick their own password
-  loginDisabled      Boolean      @default(false) // System accounts, suspended users
+  mustChangePassword Boolean         @default(false) // Seeded/reset accounts pick their own password
+  loginDisabled      Boolean         @default(false) // System accounts, suspended users
   characters         Character[]
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
   messages           Message[]
   items              Item[]
   commentaries       Commentary[]
   stories            Story[]
   jobRuns            JobRun[]
   portraits          Portrait[]
+  mapPlaces          MapPlace[]
+  travelogueTags     TravelogueTag[]
 }
 
 model Character {
@@ -404,9 +406,9 @@ model ViewCount {
 // a row with no folder is a remembered switch. `itemsOnlyFor`: species kinds (lowercase)
 // that may wear this mod's clothing; empty = anyone.
 model PortraitMod {
-  id           String   @id // bundle folder name (the workshop id, or "vanilla")
+  id           String    @id // bundle folder name (the workshop id, or "vanilla")
   name         String
-  enabled      Boolean  @default(true)
+  enabled      Boolean   @default(true)
   itemsOnlyFor String[]
   // Set when a member uploads the folder through the site (not by the push script)
   uploadedBy   String?
@@ -456,4 +458,109 @@ model Portrait {
 
   @@index([ownerId])
   @@map("portraits")
+}
+
+// ---------- Galaxy map (ff-site /galaxy; src/galaxy/) ----------
+
+enum MapPlaceKind {
+  SYSTEM // a star with whatever orbits it
+  LANDMARK // anything else: a station in open space, a nebula, a district
+}
+
+enum MapBodyKind {
+  STAR
+  PLANET
+  MOON
+  STATION
+  // A ring when it orbits a planet or moon
+  BELT
+  // Of a co-equal group (type "stars" or "planets"); its components are its children
+  BARYCENTER
+}
+
+enum MapRegion {
+  GU
+  ADE
+  LR
+  RIM
+}
+
+// The creator owns it and everything in it. `slug` is the shared wiki identity; null while unnamed.
+model MapPlace {
+  id          Int             @id @default(autoincrement())
+  kind        MapPlaceKind
+  // null: a planet was added before anyone named its star
+  name        String?
+  slug        String?         @unique
+  // klyr; Sagittarius A at the origin, bar along +y, z out of the disk
+  x           Float
+  y           Float
+  z           Float           @default(0)
+  // Set: x/y/z is a random point in this region, not a known position
+  region      MapRegion?
+  category    String? // landmarks only: a key of LANDMARK_CATEGORIES (src/galaxy/galaxy.validation.ts)
+  description String?
+  creator     User            @relation(fields: [creatorId], references: [id])
+  creatorId   Int
+  bodies      MapBody[]
+  travelogue  TravelogueTag[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([creatorId])
+  @@map("map_places")
+}
+
+// Only the system's primary has no parent. Orbit rules: PARENTS in galaxy.validation.ts.
+model MapBody {
+  id          Int             @id @default(autoincrement())
+  place       MapPlace        @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId     Int
+  parent      MapBody?        @relation("orbit", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId    Int?
+  children    MapBody[]       @relation("orbit")
+  kind        MapBodyKind
+  // null: goes by its GU designation, derived by the site
+  name        String?
+  slug        String?         @unique // wiki identity, as MapPlace.slug
+  // Stars: STAR_TYPES key. Barycenters: "stars" | "planets". Others: COMPOSITIONS key.
+  type        String
+  radiusKm    Float? // null for stars: size comes from the type
+  // Stars only, in Suns; null = the type's default
+  massSun     Float?
+  // AU around a star or group of stars, km otherwise. Belts: the band's middle. Null for the primary.
+  orbit       Float?
+  // Belts only, in the orbit's unit
+  width       Float?
+  // Planets and groups of planets: "this is planet N", when inner neighbours aren't on the map. Null = counted.
+  ordinal     Int?
+  // Stations only, member-entered: designation <primary>.<year>-<iteration>; none without a year
+  builtYear   Int?
+  iteration   Int?
+  color       String? // "#rrggbb" override of the type's color
+  description String?
+  travelogue  TravelogueTag[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([placeId])
+  @@index([parentId])
+  @@map("map_bodies")
+}
+
+// Episode by slug with no FK (as ViewCount): re-imports recreate episode rows and tags must survive.
+model TravelogueTag {
+  id          Int      @id @default(autoincrement())
+  place       MapPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId     Int
+  body        MapBody? @relation(fields: [bodyId], references: [id], onDelete: Cascade)
+  bodyId      Int?
+  episodeSlug String
+  creator     User     @relation(fields: [creatorId], references: [id])
+  creatorId   Int
+  createdAt   DateTime @default(now())
+
+  @@index([placeId])
+  @@index([episodeSlug])
+  @@map("map_travelogue")
 }

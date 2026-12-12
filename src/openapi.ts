@@ -1712,6 +1712,138 @@ const spec = {
                 responses: { "200": { description: "The PNG", content: { "image/png": {} } }, "404": { description: "No such portrait, or it is someone else's" } },
             },
         },
+        "/galaxy/places": {
+            get: {
+                tags: ["Galaxy"],
+                summary: "Every place on the galaxy map, with its bodies and travelogue",
+                description:
+                    "Systems and landmarks: `{id, kind, name, slug, x, y, z, region, category, description, creator: {id, username, icon}, bodies}`. " +
+                    "`x`/`y`/`z` are klyr in the Galactic Sector Grid frame (Sagittarius A at the origin). `region` (GU, ADE, LR, RIM) is set when the " +
+                    "place was put \"somewhere in\" that region, so its position is a random point in it. `name` and `slug` are null for a system " +
+                    "nobody has named. `bodies` is flat: `{id, parentId, kind, name, slug, type, radiusKm, massSun, orbit, width, ordinal, builtYear, iteration, color, description}`, the primary first. " +
+                    "`orbit` is AU for a planet and km for a moon or station. `travelogue` is as in GET /galaxy/places/{id}. A place or body whose slug has a wiki page carries `wiki`, that page's cached row (`page_name`, `image_url`, `intro`, `faction`, ...), else null.",
+                security: [],
+                responses: { "200": { description: "The list" } },
+            },
+            post: {
+                tags: ["Galaxy"],
+                summary: "Add a system or a landmark (members)",
+                description:
+                    "Body `{kind, name, x, y, z?, region?, category?, description?, slug?, bodies?}`. A SYSTEM sends `bodies: [primary]` with what orbits " +
+                    "it nested under `children`. The primary is a STAR, or a BARYCENTER of `type` stars (the point a group of two or more stars orbits, with those stars among its children). " +
+                    "A star may orbit a star (a companion) or a group of stars; a planet orbits a star or either kind of barycenter (a `planets` BARYCENTER takes a planet's slot and its " +
+                    "PLANET children are the group); a moon orbits a planet or a group of planets; a station or belt orbits any of them. Only the primary has no `orbit`. Its `name` may be null " +
+                    "(a planet added before its star is named). A LANDMARK needs a name and takes a `category` (landmark, station, cluster, nebula; a black hole " +
+                    "is a system whose star is a black_hole). Star `type`: red_dwarf, orange, sunlike, white, blue_giant, red_giant, neutron, black_hole. Other bodies' `type`: rocky, " +
+                    "ocean, gaia, forest, desert, ice, hell, gas, artificial. The slug comes from the name unless sent, and is the wiki's slug for the same thing. " +
+                    "The member owns the place. A member can add 500. Names do not repeat: one already used by a place or body is refused (409). A name that is all digits gives the place no slug.",
+                security: [{ bearerAuth: [] }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "x", "y"] } } } },
+                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body" }, "409": { description: "A place or body already has that name or slug" } },
+            },
+        },
+        "/galaxy/places/{id}": {
+            get: {
+                tags: ["Galaxy"],
+                summary: "One place by id or slug, with its bodies and travelogue",
+                description:
+                    "As in the list. `travelogue`: `{id, bodyId, creatorId, episodeSlug, episode: {slug, title, episode_no, reconstructed, seasonTitle, seasonSlug}}` " +
+                    "for the place (`bodyId` null) and each of its bodies, in episode order. `episode` is null if that episode no longer exists.",
+                security: [],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+                responses: { "200": { description: "The place" }, "404": { description: "No such place" } },
+            },
+            patch: {
+                tags: ["Galaxy"],
+                summary: "Rename, move or describe a place (its creator, or an admin)",
+                description:
+                    "Any of `name`, `slug`, `x`+`y`(+`z`), `region`, `category`, `description`. A stored slug stays when the name changes. A name already used by another place or body is refused (409). A system " +
+                    "getting its first name gets its slug then, and its unnamed star takes the same name.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object" } } } },
+                responses: { "200": { description: "The place" }, "400": { description: "Invalid body" }, "403": { description: "Not its creator" }, "404": { description: "No such place" }, "409": { description: "Slug taken" } },
+            },
+            delete: {
+                tags: ["Galaxy"],
+                summary: "Remove a place with its bodies and travelogue (its creator, or an admin)",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                responses: { "204": { description: "Deleted" }, "403": { description: "Not its creator" }, "404": { description: "No such place" } },
+            },
+        },
+        "/galaxy/places/{id}/bodies": {
+            post: {
+                tags: ["Galaxy"],
+                summary: "Add a planet, moon or station to a system (the system's creator, or an admin)",
+                description:
+                    "Body `{kind, name, parentId, type, radiusKm, orbit, ordinal?, builtYear?, iteration?, color?, description?, slug?}`. A station may leave out `type` (artificial) and `radiusKm`. A `STAR` may send `massSun` (mass in Suns, above 0, at most 1e11); null or left out = its type's usual mass. A `BELT` (round a star, planet or moon) sends `width` in place of `radiusKm`, both in the unit of its `orbit`. " +
+                    "A planet or moon may have no name (`null`): it then goes by its designation, which the site derives (Sol-3, Sol-3a). " +
+                    "`ordinal` (planets, 1 to 99) says \"this is planet N of its star\" when the planets inside its orbit are not on the map. " +
+                    "`builtYear` (a GUY year) and `iteration` (1 to 99) are a station's, entered by hand; they make its designation (Sol-3.3016-02). " +
+                    "A star or system name has at least two characters, and no other body may be named like a designation of its system (Sol-3, Sol-V): it is left unnamed instead. " +
+                    "A BARYCENTER cannot be added here: make a group with POST /galaxy/bodies/{id}/group.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "name", "parentId"] } } } },
+                responses: { "201": { description: "The body" }, "400": { description: "Invalid body, or it cannot orbit that parent" }, "403": { description: "Not the system's creator" }, "404": { description: "No such place" }, "409": { description: "Slug taken" } },
+            },
+        },
+        "/galaxy/bodies/{id}": {
+            patch: {
+                tags: ["Galaxy"],
+                summary: "Edit a body (its system's creator, or an admin)",
+                description: "Any of `name`, `slug`, `type`, `radiusKm`, `massSun` (stars; null = the type's usual mass), `orbit`, `width` (belts), `ordinal` (planets), `builtYear` and `iteration` (stations), `color`, `description`. Its kind and parent are fixed.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object" } } } },
+                responses: { "200": { description: "The body" }, "400": { description: "Invalid body" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" }, "409": { description: "Slug taken" } },
+            },
+            delete: {
+                tags: ["Galaxy"],
+                summary: "Remove a body and everything orbiting it (its system's creator, or an admin)",
+                description:
+                    "Removing one of a group of two dissolves the group: the other takes the barycenter's place (its parent, orbit and planet number), and what orbited the group, " +
+                    "and any travelogue tag on it, moves to the survivor.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                responses: { "204": { description: "Deleted" }, "400": { description: "It is the system's primary" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" } },
+            },
+        },
+        "/galaxy/bodies/{id}/group": {
+            post: {
+                tags: ["Galaxy"],
+                summary: "Make a star or planet part of a co-equal group of two (its system's creator, or an admin)",
+                description:
+                    "Body `{orbit, companion, circumbinary?}`. A BARYCENTER takes the body's place (its parent, orbit and planet number); the body orbits it at `orbit` " +
+                    "and `companion` (a body of the same kind, with its own `orbit`) joins it, both in AU for stars and km for planets. With `circumbinary: true`, what orbited the body " +
+                    "and may orbit the group (a star's planets, groups of planets, belts and stations; a planet's moons, rings and stations) moves to the barycenter. Add further members with POST /galaxy/places/{id}/bodies, the barycenter as `parentId`.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["orbit", "companion"] } } } },
+                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body, or already part of a group" }, "403": { description: "Not the system's creator" }, "404": { description: "No such body" }, "409": { description: "Slug taken" } },
+            },
+        },
+        "/galaxy/places/{id}/travelogue": {
+            post: {
+                tags: ["Galaxy"],
+                summary: "Tag an episode as having happened at a place or on one of its bodies (members)",
+                description: "Body `{episode, bodyId?}`: the episode's slug, and a body of this place to tag the body instead.",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["episode"] } } } },
+                responses: { "201": { description: "The tag, as in the place's `travelogue`" }, "400": { description: "Invalid body" }, "404": { description: "No such place or episode" }, "409": { description: "Already tagged there" } },
+            },
+        },
+        "/galaxy/travelogue/{id}": {
+            delete: {
+                tags: ["Galaxy"],
+                summary: "Remove a travelogue tag (whoever tagged it, the place's creator, or an admin)",
+                security: [{ bearerAuth: [] }],
+                parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+                responses: { "204": { description: "Deleted" }, "403": { description: "Not yours to remove" }, "404": { description: "No such tag" } },
+            },
+        },
         "/admin/portrait/settings": {
             put: {
                 tags: ["Admin", "Portrait"],
