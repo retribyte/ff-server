@@ -449,6 +449,8 @@ export async function importEpisodes(payloads: ImportPayload[], { tx, log }: Job
         await tx.commentary.deleteMany({ where: { messageEpisodeTitle: existing.title } });
         await tx.message.deleteMany({ where: { episodeTitle: existing.title } });
         await tx.episode.update({ where: { title: existing.title }, data: episodeDetails(payload, existing, slug) });
+        // The galaxy map's tags hold the slug with no FK
+        if (slug !== existing.slug) await tx.travelogueTag.updateMany({ where: { episodeSlug: existing.slug }, data: { episodeSlug: slug } });
         await insertMessages(tx, payload.episode.title, 1, messages);
         if (notes.length) {
             await tx.commentary.createMany({

@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { Prisma, UserRole } from "@prisma/client";
 import galaxyService, { GalaxyConflictError } from "./galaxy.service.js";
 import { GalaxyInputError, ID_MAX } from "./galaxy.validation.js";
+import { importJson } from "../utils/import.js";
 import { authenticate } from "../auth/security.middleware.js";
 import { logger } from "../utils/logger.js";
 
@@ -56,7 +57,7 @@ const initializeGalaxyRoutes = (): Router => {
     });
 
     // POST /api/galaxy/places: Add a system (with its star) or a landmark (any member)
-    router.post("/galaxy/places", authenticate, async (req: Request, res: Response) => {
+    router.post("/galaxy/places", authenticate, importJson, async (req: Request, res: Response) => {
         try {
             const place = await galaxyService.createPlace(req.body, req.user!.id);
             res.status(201).json({ status: "success", data: place });

@@ -48,18 +48,24 @@ async function createEpisode(data: EpisodeData) {
 }
 
 async function updateEpisode(title: string, data: Partial<EpisodeData>) {
-    return await prisma.episode.update({
-        where: { title },
-        data: {
-            title: data.title,
-            seasonTitle: data.seasonTitle,
-            episode_no: data.episode_no,
-            summary: data.summary,
-            playedDate: data.playedDate ? new Date(data.playedDate) : undefined,
-            slug: data.slug,
-            reconstructed: data.reconstructed,
-        },
-        include: { season: true, messages: true },
+    return await prisma.$transaction(async (tx) => {
+        const before = data.slug === undefined ? null : await tx.episode.findUnique({ where: { title }, select: { slug: true } });
+        const updated = await tx.episode.update({
+            where: { title },
+            data: {
+                title: data.title,
+                seasonTitle: data.seasonTitle,
+                episode_no: data.episode_no,
+                summary: data.summary,
+                playedDate: data.playedDate ? new Date(data.playedDate) : undefined,
+                slug: data.slug,
+                reconstructed: data.reconstructed,
+            },
+            include: { season: true, messages: true },
+        });
+        // The galaxy map's tags hold the slug with no FK
+        if (before && before.slug !== updated.slug) await tx.travelogueTag.updateMany({ where: { episodeSlug: before.slug }, data: { episodeSlug: updated.slug } });
+        return updated;
     });
 }
 

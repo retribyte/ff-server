@@ -1,7 +1,7 @@
 // Galaxy map request checks (src/galaxy/galaxy.validation.ts): no database.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkOneOfPairZone, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, slugFor } from "../src/galaxy/galaxy.validation.js";
+import { GalaxyInputError, ID_MAX, canOrbit, checkBeltWidth, componentCount, isId, checkClearance, checkNotDesignation, checkOneOfPairZone, checkPairZone, checkPlacement, innerLimitKm, designationLike, parseBody, parseBodyTree, parsePlace, placeSlugFor, slugFor } from "../src/galaxy/galaxy.validation.js";
 
 const planet = { kind: "PLANET", name: "Barbona", type: "ocean", radiusKm: 7800, orbit: 0.62 };
 
@@ -306,4 +306,19 @@ test("parseBodyTree refuses a new system whose planet orbits among its pair of s
     ] }];
     assert.doesNotThrow(() => parseBodyTree(tree(3), "Zone"));
     assert.throws(() => parseBodyTree(tree(0.8), "Zone"), { message: "A planet must orbit further than its stars." });
+});
+
+test("a place's slug is never a number, which its address would read as an id", () => {
+    assert.equal(placeSlugFor("47", undefined), null);
+    assert.equal(placeSlugFor("M 13", undefined), "m_13");
+    assert.equal(placeSlugFor("47", "cluster_47"), "cluster_47");
+    assert.throws(() => parsePlace({ slug: "47" }, true, "LANDMARK"), /at least one letter/);
+});
+
+test("a wiki error sent with HTTP 200 is a failure, not an empty page", async (t) => {
+    const { WikiFetchError, fetchFileUrl, fetchLinksHere, fetchPageIntro } = await import("../src/wiki/wiki.client.js");
+    t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({ error: { code: "ratelimited", info: "Too many requests" } })));
+    for (const ask of [fetchPageIntro, fetchFileUrl, fetchLinksHere]) {
+        await assert.rejects(ask("Barbona"), (e: Error) => e instanceof WikiFetchError && /Too many requests/.test(e.message));
+    }
 });

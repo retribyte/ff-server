@@ -171,6 +171,14 @@ export function slugFor(name: string | null, slug: string | null | undefined): s
     return name ? slugify(name) || null : null;
 }
 
+const allDigits = (slug: string) => /^\d+$/.test(slug);
+
+/** GET /galaxy/places/:id reads a number as a row id, so a place never has one as its slug: a name like "47" gives none. */
+export function placeSlugFor(name: string | null, slug: string | null | undefined): string | null {
+    const out = slugFor(name, slug);
+    return out && allDigits(out) ? null : out;
+}
+
 /** z defaults to the disk's plane. */
 function parsePosition(o: Fields): { x: number; y: number; z: number } {
     const x = parseNumber(o.x, "x");
@@ -196,6 +204,7 @@ export function parsePlace(body: unknown, partial = false, kind?: MapPlaceKind):
         if (kind === "SYSTEM") checkPrimaryName(out.name);
     }
     if (o.slug !== undefined) out.slug = parseSlug(o.slug);
+    if (out.slug && allDigits(out.slug)) throw new GalaxyInputError("A place's slug needs at least one letter");
     if (!partial || o.x !== undefined || o.y !== undefined || o.z !== undefined) Object.assign(out, parsePosition(o));
     // An exact position clears region-only precision
     const moved = partial && out.x !== undefined;

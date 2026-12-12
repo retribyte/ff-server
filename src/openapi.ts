@@ -1736,10 +1736,10 @@ const spec = {
                     "(a planet added before its star is named). A LANDMARK needs a name and takes a `category` (landmark, station, cluster, nebula; a black hole " +
                     "is a system whose star is a black_hole). Star `type`: red_dwarf, orange, sunlike, white, blue_giant, red_giant, neutron, black_hole. Other bodies' `type`: rocky, " +
                     "ocean, gaia, forest, desert, ice, hell, gas, artificial. The slug comes from the name unless sent, and is the wiki's slug for the same thing. " +
-                    "The member owns the place. A member can add 500.",
+                    "The member owns the place. A member can add 500. Names do not repeat: one already used by a place or body is refused (409). A name that is all digits gives the place no slug.",
                 security: [{ bearerAuth: [] }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["kind", "x", "y"] } } } },
-                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body" }, "409": { description: "A place or body already has that slug" } },
+                responses: { "201": { description: "The place, as GET /galaxy/places/{id}" }, "400": { description: "Invalid body" }, "409": { description: "A place or body already has that name or slug" } },
             },
         },
         "/galaxy/places/{id}": {
@@ -1757,7 +1757,7 @@ const spec = {
                 tags: ["Galaxy"],
                 summary: "Rename, move or describe a place (its creator, or an admin)",
                 description:
-                    "Any of `name`, `slug`, `x`+`y`(+`z`), `region`, `category`, `description`. A stored slug stays when the name changes. A system " +
+                    "Any of `name`, `slug`, `x`+`y`(+`z`), `region`, `category`, `description`. A stored slug stays when the name changes. A name already used by another place or body is refused (409). A system " +
                     "getting its first name gets its slug then, and its unnamed star takes the same name.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
@@ -1817,7 +1817,7 @@ const spec = {
                 description:
                     "Body `{orbit, companion, circumbinary?}`. A BARYCENTER takes the body's place (its parent, orbit and planet number); the body orbits it at `orbit` " +
                     "and `companion` (a body of the same kind, with its own `orbit`) joins it, both in AU for stars and km for planets. With `circumbinary: true`, what orbited the body " +
-                    "and may orbit the pair (a star's planets, belts and stations; a planet's moons, rings and stations) moves to the barycenter.",
+                    "and may orbit the pair (a star's planets, pairs of planets, belts and stations; a planet's moons, rings and stations) moves to the barycenter.",
                 security: [{ bearerAuth: [] }],
                 parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
                 requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["orbit", "companion"] } } } },

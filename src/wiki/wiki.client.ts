@@ -161,6 +161,11 @@ export async function fetchWholeBucket(bucket: WikiBucket): Promise<WikiRow[]> {
     return runQuery(bucket, undefined, WHOLE_BUCKET_LIMIT);
 }
 
+/** MediaWiki answers a failed request (a rate limit, say) with HTTP 200 and an `error`. Taken as "nothing there", it would overwrite good cached data. */
+function assertNoApiError(data: any) {
+    if (data?.error) throw new WikiFetchError(`Wiki API error: ${data.error.info ?? data.error.code ?? data.error}`);
+}
+
 const INTRO_MAX = 1200;
 
 /** One request per page, not `exintro`: that comes back empty on pages that open with an infobox. */
@@ -180,6 +185,7 @@ export async function fetchPageIntro(title: string): Promise<string | null> {
         const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
         if (!response.ok) throw new WikiFetchError(`Wiki extract request failed: HTTP ${response.status}`);
         const data: any = await response.json();
+        assertNoApiError(data);
         extract = data?.query?.pages?.[0]?.extract;
     } catch (err: any) {
         if (err instanceof WikiFetchError) throw err;
@@ -204,6 +210,7 @@ export async function fetchFileUrl(file: string): Promise<string | null> {
         const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
         if (!response.ok) throw new WikiFetchError(`Wiki file request failed: HTTP ${response.status}`);
         const data: any = await response.json();
+        assertNoApiError(data);
         const info = data?.query?.pages?.[0]?.imageinfo?.[0];
         const found = info?.thumburl ?? info?.url;
         return typeof found === "string" && found.startsWith("https://") ? found : null;
@@ -235,6 +242,7 @@ export async function fetchLinksHere(title: string): Promise<number> {
             const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
             if (!response.ok) throw new WikiFetchError(`Wiki links request failed: HTTP ${response.status}`);
             const data: any = await response.json();
+            assertNoApiError(data);
             const links = data?.query?.pages?.[0]?.linkshere;
             if (Array.isArray(links)) count += links.length;
             if (!data?.continue) break;

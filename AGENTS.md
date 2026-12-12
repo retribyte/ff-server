@@ -123,7 +123,10 @@ live). Don't add a species table back.
   `satelliteRange` (with `DENSITY` copied from `COMPOSITIONS`), `checkPairZone` =
   `pairZoneLimits`. The place's creator or an admin edits a place and its bodies; any
   member adds places and tags episodes (needed as new campaigns happen). Travelogue tags
-  hold the episode slug with no FK. Places and bodies carry `wiki` from the wiki cache
+  hold the episode slug with no FK, so whatever changes an episode's slug moves its tags
+  (`updateEpisode`, `episodeImport.ts`). Any change to a system's bodies takes `lockPlace`
+  first. Place names never repeat (`assertPlaceNameFree`); slugs here are editable, since
+  they link to the wiki. Places and bodies carry `wiki` from the wiki cache
   (`MAP_BUCKETS` in `wiki.client.ts`). The launch map is
   `prisma/scripts/seed-data/galaxy.json`. Not built yet: the map in `/api/search`.
 
